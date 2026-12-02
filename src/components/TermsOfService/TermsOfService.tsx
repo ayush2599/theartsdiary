@@ -19,12 +19,12 @@ const TermsOfService: FC<TermsOfServiceProps> = () => {
         <meta property="og:title" content="The Arts Diary | Terms of Service - Understand Our Terms and Conditions" />
         <meta property="og:type" content="website" />
         <meta property="og:description" content="Review the Terms of Service for The Arts Diary to understand the conditions under which our services and content are provided. It's important to us that you know your rights and our commitments." />
-        <meta property="og:image" content="https://theartsdiary.ayushkarn.in/assets/logo.png" />
-        <meta property="og:url" content="https://theartsdiary.ayushkarn.in/termsofservice" />
+        <meta property="og:image" content="https://theartsdiary.ayushkarn.com/assets/logo.png" />
+        <meta property="og:url" content="https://theartsdiary.ayushkarn.com/termsofservice" />
         <meta name="twitter:card" content="summary" />
         <meta name="twitter:title" content="The Arts Diary | Terms of Service - Understand Our Terms and Conditions" />
         <meta name="twitter:description" content="Review the Terms of Service for The Arts Diary to understand the conditions under which our services and content are provided. It's important to us that you know your rights and our commitments." />
-        <meta name="twitter:image" content="https://theartsdiary.ayushkarn.in/assets/logo.png" />
+        <meta name="twitter:image" content="https://theartsdiary.ayushkarn.com/assets/logo.png" />
       </Helmet>
     <div className="container-title pt-5">
           <p>Terms of Service</p>

@@ -418,11 +418,11 @@ const Orders: FC<OrdersProps> = () => {
             />
             <meta
               property="og:image"
-              content="https://theartsdiary.ayushkarn.in/assets/thumb_orders.jpg"
+              content="https://theartsdiary.ayushkarn.com/assets/thumb_orders.jpg"
             />
             <meta
               property="og:url"
-              content="https://theartsdiary.ayushkarn.in/orders"
+              content="https://theartsdiary.ayushkarn.com/orders"
             />
             <meta name="twitter:card" content="summary_large_image" />
             <meta name="twitter:title" content="The Arts Diary | Custom Orders - Get Personalized Artworks Crafted to Your Preference" />
@@ -432,7 +432,7 @@ const Orders: FC<OrdersProps> = () => {
             />
             <meta
               name="twitter:image"
-              content="https://theartsdiary.ayushkarn.in/assets/thumb_orders.jpg"
+              content="https://theartsdiary.ayushkarn.com/assets/thumb_orders.jpg"
             />
           </Helmet>
           <div className="recent-works">
@@ -527,6 +527,17 @@ const Orders: FC<OrdersProps> = () => {
                     </span>
                   </div>
                 </div>
+              </div>
+              <div className="container-buttons mt-4" data-aos="fade-up">
+                <Button
+                  className="btn-container-action"
+                  href="https://drive.google.com/file/d/1rtnB4sIJmNyqjJ937PvLzEQN4e7YYHJk/view?usp=drive_link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Explore Artwork & Portrait Pricing (PDF, opens in a new tab)"
+                >
+                  Explore Artwork &amp; Portrait Pricing
+                </Button>
               </div>
               <div className="order-form-container mt-5">
                 <div className="order-form-image" data-aos="fade-right">

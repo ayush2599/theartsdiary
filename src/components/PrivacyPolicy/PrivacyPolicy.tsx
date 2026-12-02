@@ -18,12 +18,12 @@ const PrivacyPolicy: FC<PrivacyPolicyProps> = () => {
         <meta property="og:title" content="The Arts Diary | Privacy Policy - Our Commitment to Your Privacy" />
         <meta property="og:type" content="website" />
         <meta property="og:description" content="Our Privacy Policy at The Arts Diary outlines our practices regarding the collection, use, and protection of your personal information. We are committed to safeguarding your privacy and ensuring transparency." />
-        <meta property="og:image" content="https://theartsdiary.ayushkarn.in/assets/logo.png" />
-        <meta property="og:url" content="https://theartsdiary.ayushkarn.in/privacypolicy" />
+        <meta property="og:image" content="https://theartsdiary.ayushkarn.com/assets/logo.png" />
+        <meta property="og:url" content="https://theartsdiary.ayushkarn.com/privacypolicy" />
         <meta name="twitter:card" content="summary" />
         <meta name="twitter:title" content="The Arts Diary | Privacy Policy - Our Commitment to Your Privacy" />
         <meta name="twitter:description" content="Our Privacy Policy at The Arts Diary outlines our practices regarding the collection, use, and protection of your personal information. We are committed to safeguarding your privacy and ensuring transparency." />
-        <meta name="twitter:image" content="https://theartsdiary.ayushkarn.in/assets/logo.png" />
+        <meta name="twitter:image" content="https://theartsdiary.ayushkarn.com/assets/logo.png" />
       </Helmet>
       <div className="container-title pt-5">
         <p>Privacy Policy</p>

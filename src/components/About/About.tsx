@@ -24,12 +24,12 @@ const About: FC<AboutProps> = () => {
         <meta property="og:title" content="The Arts Diary | About Us - Learn About Our Artistic Journey and Vision" />
         <meta property="og:type" content="website" />
         <meta property="og:description" content="Learn about The Arts Diary and our passion for art. From our artistic philosophy to our commitment to quality and creativity, find out what drives us to create art that resonates and inspires." />
-        <meta property="og:image" content="https://theartsdiary.ayushkarn.in/assets/thumb_about.jpg" />
-        <meta property="og:url" content="https://theartsdiary.ayushkarn.in/about" />
+        <meta property="og:image" content="https://theartsdiary.ayushkarn.com/assets/thumb_about.jpg" />
+        <meta property="og:url" content="https://theartsdiary.ayushkarn.com/about" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="The Arts Diary | About Us - Learn About Our Artistic Journey and Vision" />
         <meta name="twitter:description" content="Learn about The Arts Diary and our passion for art. From our artistic philosophy to our commitment to quality and creativity, find out what drives us to create art that resonates and inspires." />
-        <meta name="twitter:image" content="https://theartsdiary.ayushkarn.in/assets/thumb_about.jpg" />
+        <meta name="twitter:image" content="https://theartsdiary.ayushkarn.com/assets/thumb_about.jpg" />
       </Helmet>
     <div className="container-title" data-aos="fade-up">
       <p>Behind the Canvas</p>

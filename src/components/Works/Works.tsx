@@ -121,11 +121,11 @@ const Works: FC<WorksProps> = () => {
             />
             <meta
               property="og:image"
-              content="https://theartsdiary.ayushkarn.in/assets/thumb_works.jpg"
+              content="https://theartsdiary.ayushkarn.com/assets/thumb_works.jpg"
             />
             <meta
               property="og:url"
-              content="https://theartsdiary.ayushkarn.in/works"
+              content="https://theartsdiary.ayushkarn.com/works"
             />
             <meta name="twitter:card" content="summary_large_image" />
             <meta name="twitter:title" content="The Arts Diary | Our Works - Explore Our Diverse Art Collections" />
@@ -135,7 +135,7 @@ const Works: FC<WorksProps> = () => {
             />
             <meta
               name="twitter:image"
-              content="https://theartsdiary.ayushkarn.in/assets/thumb_works.jpg"
+              content="https://theartsdiary.ayushkarn.com/assets/thumb_works.jpg"
             />
           </Helmet>
           {myWorks.map((work) => (

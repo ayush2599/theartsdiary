@@ -159,11 +159,11 @@ const Home: FC<HomeProps> = () => {
             />
             <meta
               property="og:image"
-              content="https://theartsdiary.ayushkarn.in/assets/thumb_home.jpg"
+              content="https://theartsdiary.ayushkarn.com/assets/thumb_home.jpg"
             />
             <meta
               property="og:url"
-              content="https://theartsdiary.ayushkarn.in/"
+              content="https://theartsdiary.ayushkarn.com/"
             />
             <meta name="twitter:card" content="summary_large_image" />
             <meta
@@ -176,7 +176,7 @@ const Home: FC<HomeProps> = () => {
             />
             <meta
               name="twitter:image"
-              content="https://theartsdiary.ayushkarn.in/assets/thumb_home.jpg"
+              content="https://theartsdiary.ayushkarn.com/assets/thumb_home.jpg"
             />
           </Helmet>
           <div className="header-image-container">

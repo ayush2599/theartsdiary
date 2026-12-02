@@ -1,4 +1,4 @@
 User-agent: *
 Disallow:
 
-Sitemap: https://theartsdiary.ayushkarn.in/sitemap.xml
+Sitemap: https://theartsdiary.ayushkarn.com/sitemap.xml

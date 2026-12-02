@@ -105,12 +105,12 @@ const Contact: FC<ContactProps> = () => {
         <meta property="og:title" content="The Arts Diary | Contact Us - Reach Out for Inquiries or Collaborations" />
         <meta property="og:type" content="website" />
         <meta property="og:description" content="Contact The Arts Diary for inquiries, collaborations, or to discuss a potential art project. We are here to assist you with any questions about our artworks or services." />
-        <meta property="og:image" content="https://theartsdiary.ayushkarn.in/assets/logo.png" />
-        <meta property="og:url" content="https://theartsdiary.ayushkarn.in/contact" />
+        <meta property="og:image" content="https://theartsdiary.ayushkarn.com/assets/logo.png" />
+        <meta property="og:url" content="https://theartsdiary.ayushkarn.com/contact" />
         <meta name="twitter:card" content="summary" />
         <meta name="twitter:title" content="The Arts Diary | Contact Us - Reach Out for Inquiries or Collaborations" />
         <meta name="twitter:description" content="Contact The Arts Diary for inquiries, collaborations, or to discuss a potential art project. We are here to assist you with any questions about our artworks or services." />
-        <meta name="twitter:image" content="https://theartsdiary.ayushkarn.in/assets/logo.png" />
+        <meta name="twitter:image" content="https://theartsdiary.ayushkarn.com/assets/logo.png" />
       </Helmet>
       <div className="container-title">
         <p>Contact Us</p>
