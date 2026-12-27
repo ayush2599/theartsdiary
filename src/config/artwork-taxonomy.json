@@ -1,0 +1,306 @@
+{
+  "version": 2,
+  "categories": [
+    {
+      "id": "urban-sketches",
+      "label": "Urban Sketches",
+      "aliases": ["urban sketch", "urban sketching"]
+    },
+    {
+      "id": "portraits",
+      "label": "Portraits",
+      "aliases": ["portrait"]
+    },
+    {
+      "id": "landscapes",
+      "label": "Landscapes",
+      "aliases": ["landscape"]
+    },
+    {
+      "id": "architecture",
+      "label": "Architecture & Cityscapes",
+      "aliases": ["architecture", "cityscape"]
+    },
+    {
+      "id": "nature-wildlife",
+      "label": "Nature & Wildlife",
+      "aliases": ["wildlife", "nature"]
+    },
+    {
+      "id": "still-life",
+      "label": "Still Life",
+      "aliases": []
+    },
+    {
+      "id": "abstract",
+      "label": "Abstract",
+      "aliases": []
+    },
+    {
+      "id": "fan-art",
+      "label": "Fan Art",
+      "aliases": []
+    },
+    {
+      "id": "digital-illustrations",
+      "label": "Digital Illustrations",
+      "aliases": ["digital illustration"]
+    },
+    {
+      "id": "studies",
+      "label": "Studies",
+      "aliases": ["study"]
+    },
+    {
+      "id": "murals",
+      "label": "Murals",
+      "aliases": ["mural"]
+    },
+    {
+      "id": "comics-superheroes",
+      "label": "Comic & Superhero Art",
+      "aliases": ["comic", "comics", "superhero", "superheroes"]
+    },
+    {
+      "id": "film-book-characters",
+      "label": "Film & Book Characters",
+      "aliases": ["fictional characters", "movie characters", "book characters"]
+    },
+    {
+      "id": "anime-manga",
+      "label": "Anime & Manga",
+      "aliases": ["anime", "manga"]
+    },
+    {
+      "id": "cartoons-animation",
+      "label": "Cartoons & Animation",
+      "aliases": ["cartoons", "animation"]
+    },
+    {
+      "id": "original-characters",
+      "label": "Original Characters",
+      "aliases": ["original character"]
+    },
+    {
+      "id": "hand-drawn-illustrations",
+      "label": "Hand-drawn Illustrations",
+      "aliases": [
+        "handmade illustration",
+        "handmade illustrations",
+        "hand drawn illustration",
+        "traditional illustration"
+      ]
+    },
+    {
+      "id": "other",
+      "label": "Other",
+      "aliases": []
+    },
+    {
+      "id": "uncategorized",
+      "label": "Uncategorized",
+      "aliases": []
+    }
+  ],
+  "mediums": [
+    {
+      "id": "graphite",
+      "label": "Graphite",
+      "aliases": []
+    },
+    {
+      "id": "charcoal",
+      "label": "Charcoal",
+      "aliases": []
+    },
+    {
+      "id": "coloured-pencils",
+      "label": "Coloured Pencils",
+      "aliases": [
+        "color pencils",
+        "colour pencils",
+        "colored pencils",
+        "coloured pencil"
+      ]
+    },
+    {
+      "id": "watercolour",
+      "label": "Watercolour",
+      "aliases": ["watercolor"]
+    },
+    {
+      "id": "gouache",
+      "label": "Gouache",
+      "aliases": []
+    },
+    {
+      "id": "acrylic",
+      "label": "Acrylic",
+      "aliases": []
+    },
+    {
+      "id": "oil",
+      "label": "Oil Paint",
+      "aliases": ["oil paint", "oil painting"]
+    },
+    {
+      "id": "pen-and-ink",
+      "label": "Pen & Ink",
+      "aliases": ["ink", "pen and ink"]
+    },
+    {
+      "id": "ballpoint-pen",
+      "label": "Ballpoint Pen",
+      "aliases": ["ball pen", "ballpoint"]
+    },
+    {
+      "id": "markers",
+      "label": "Markers",
+      "aliases": ["marker"]
+    },
+    {
+      "id": "soft-pastels",
+      "label": "Soft Pastels",
+      "aliases": ["soft pastel", "pastel"]
+    },
+    {
+      "id": "oil-pastels",
+      "label": "Oil Pastels",
+      "aliases": ["oil pastel"]
+    },
+    {
+      "id": "digital",
+      "label": "Digital",
+      "aliases": ["digital art"]
+    },
+    {
+      "id": "mixed-media",
+      "label": "Mixed Media",
+      "aliases": []
+    },
+    {
+      "id": "other",
+      "label": "Other",
+      "aliases": []
+    },
+    {
+      "id": "unspecified",
+      "label": "Not specified",
+      "aliases": []
+    }
+  ],
+  "styles": [
+    {
+      "id": "realism",
+      "label": "Realism",
+      "aliases": ["realistic"]
+    },
+    {
+      "id": "hyperrealism",
+      "label": "Hyperrealism",
+      "aliases": ["hyper-realistic", "hyper realistic", "hyperrealistic"]
+    },
+    {
+      "id": "photorealism",
+      "label": "Photorealism",
+      "aliases": ["photo realistic", "photorealistic"]
+    },
+    {
+      "id": "loose-sketch",
+      "label": "Loose Sketch",
+      "aliases": []
+    },
+    {
+      "id": "line-art",
+      "label": "Line Art",
+      "aliases": []
+    },
+    {
+      "id": "illustrative",
+      "label": "Illustrative",
+      "aliases": []
+    },
+    {
+      "id": "stylized",
+      "label": "Stylized",
+      "aliases": ["stylised"]
+    },
+    {
+      "id": "impressionism",
+      "label": "Impressionism",
+      "aliases": []
+    },
+    {
+      "id": "expressionism",
+      "label": "Expressionism",
+      "aliases": []
+    },
+    {
+      "id": "abstract",
+      "label": "Abstract",
+      "aliases": []
+    },
+    {
+      "id": "negative-art",
+      "label": "Negative Art",
+      "aliases": ["negative"]
+    },
+    {
+      "id": "other",
+      "label": "Other",
+      "aliases": []
+    },
+    {
+      "id": "unspecified",
+      "label": "Not specified",
+      "aliases": []
+    }
+  ],
+  "formats": [
+    {
+      "id": "standard",
+      "label": "Standard",
+      "aliases": []
+    },
+    {
+      "id": "miniature",
+      "label": "Miniature",
+      "aliases": []
+    },
+    {
+      "id": "sketchbook-page",
+      "label": "Sketchbook Page",
+      "aliases": ["sketchbook"]
+    },
+    {
+      "id": "large-scale",
+      "label": "Large Scale",
+      "aliases": []
+    },
+    {
+      "id": "mural",
+      "label": "Mural",
+      "aliases": []
+    },
+    {
+      "id": "diptych",
+      "label": "Diptych",
+      "aliases": []
+    },
+    {
+      "id": "triptych",
+      "label": "Triptych",
+      "aliases": []
+    },
+    {
+      "id": "other",
+      "label": "Other",
+      "aliases": []
+    },
+    {
+      "id": "unspecified",
+      "label": "Not specified",
+      "aliases": []
+    }
+  ]
+}

@@ -1,5 +1,6 @@
+import { getArtworkImage } from "../../lib/artworkImages";
 import React, { FC, useEffect, useState } from "react";
-import { collection, getDocs, query, where } from "firebase/firestore";
+import { collection, getDocs } from "firebase/firestore";
 import "./Home.css";
 import { Button } from "react-bootstrap";
 import { myWork } from "../../interface/myWork";
@@ -13,7 +14,10 @@ import "slick-carousel/slick/slick-theme.css";
 import { testimonial } from "../../interface/testimonial";
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
-import Preloader from "../Preloader/Preloader";
+import ArtworkImage from "../ArtworkImage/ArtworkImage";
+import UrbanSketchbook from "../UrbanSketchbook/UrbanSketchbook";
+import { getFeatured } from "../../lib/gallery";
+import { cached } from "../../lib/cache";
 import AOS from "aos";
 import "aos/dist/aos.css";
 
@@ -21,6 +25,8 @@ interface HomeProps {}
 
 const Home: FC<HomeProps> = () => {
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [retry, setRetry] = useState(0);
   const [myWorks, setMyWorks] = useState<myWork[]>([]);
   const [testimonials, setTestimonials] = useState<testimonial[]>([]);
 
@@ -35,11 +41,11 @@ const Home: FC<HomeProps> = () => {
   };
 
   const [gapSize, setGapSize] = useState<number>(
-    calculateGap(window.innerWidth)
+    calculateGap(window.innerWidth),
   );
 
   const [testimonySliderCount, setTestimonySliderCount] = useState<number>(
-    calculateTestimonySliderCount(window.innerWidth)
+    calculateTestimonySliderCount(window.innerWidth),
   );
 
   useEffect(() => {
@@ -51,22 +57,11 @@ const Home: FC<HomeProps> = () => {
     });
     const fetchMyWorks = async () => {
       setLoading(true);
-      const q = query(
-        collection(db, "myWorks"),
-        where("isFeatured", "==", true)
-      );
-
+      setError(false);
       try {
-        const querySnapshot = await getDocs(q);
-        const worksData: myWork[] = [];
-        querySnapshot.forEach((doc) => {
-          console.log("Pushed: " + doc.data().title);
-          worksData.push(doc.data() as myWork);
-        });
-        worksData.sort((a, b) => b.year - a.year);
-        setMyWorks(worksData);
+        setMyWorks(await getFeatured());
       } catch (error) {
-        console.error("Failed to fetch my works: ", error);
+        setError(true);
       } finally {
         setLoading(false);
       }
@@ -75,15 +70,17 @@ const Home: FC<HomeProps> = () => {
     fetchMyWorks();
 
     const fetchTestimonials = async () => {
-      const querySnapshot = await getDocs(collection(db, "testimonials"));
+      const querySnapshot = await cached("testimonials", () =>
+        getDocs(collection(db, "testimonials")),
+      );
       const testimonialData: testimonial[] = [];
       querySnapshot.forEach((doc) => {
-        testimonialData.push(doc.data() as testimonial);
+        testimonialData.push({ ...doc.data(), id: doc.id } as testimonial);
       });
       setTestimonials(testimonialData);
     };
 
-    fetchTestimonials();
+    fetchTestimonials().catch(() => setTestimonials([]));
 
     const handleResize = () => {
       setGapSize(calculateGap(window.innerWidth));
@@ -100,7 +97,7 @@ const Home: FC<HomeProps> = () => {
     return () => {
       window.removeEventListener("resize", handleResize);
     };
-  }, []);
+  }, [retry]);
 
   const EmptyArrow = () => <div style={{ display: "none" }} />;
 
@@ -131,9 +128,7 @@ const Home: FC<HomeProps> = () => {
 
   return (
     <div>
-      {loading ? (
-        <Preloader />
-      ) : (
+      {
         <div className="Home">
           <Helmet>
             <title>
@@ -181,7 +176,11 @@ const Home: FC<HomeProps> = () => {
           </Helmet>
           <div className="header-image-container">
             <img
-              src="assets/header.webp"
+              src="/assets/header-optimized.webp"
+              srcSet="/assets/header-mobile.webp 800w, /assets/header-optimized.webp 1600w"
+              sizes="100vw"
+              width="1600"
+              height="900"
               alt="Header"
               className="header-image"
             />
@@ -212,6 +211,25 @@ const Home: FC<HomeProps> = () => {
               <p>Featured Artworks</p>
             </div>
             <div className="container">
+              {loading && (
+                <div
+                  className="gallery-grid"
+                  aria-label="Loading featured artwork"
+                >
+                  {[1, 2, 3].map((i) => (
+                    <div className="gallery-skeleton" key={i} />
+                  ))}
+                </div>
+              )}
+              {error && (
+                <p role="alert">
+                  Featured artwork could not be loaded.{" "}
+                  <button onClick={() => setRetry((x) => x + 1)}>Retry</button>
+                </p>
+              )}
+              {!loading && !error && !myWorks.length && (
+                <p>New artwork is on its way.</p>
+              )}
               <Masonry
                 columns={{
                   400: 1,
@@ -221,12 +239,11 @@ const Home: FC<HomeProps> = () => {
                 gap={gapSize}
               >
                 {myWorks.map((work) => (
-                  <div key={work.title} data-aos="fade-up">
+                  <div key={work.id} data-aos="fade-up">
                     <Card className="custom-card">
                       <div className="card-image">
-                        <Card.Img
-                          variant="top"
-                          src={work.imageLink}
+                        <ArtworkImage
+                          image={getArtworkImage(work, "featured")}
                           alt={work.title}
                         />
                       </div>
@@ -247,24 +264,31 @@ const Home: FC<HomeProps> = () => {
             </div>
           </div>
 
+          <UrbanSketchbook />
           <div className="workshops padded-container">
             <div className="container-title" data-aos="fade-up">
               <p>Workshops</p>
             </div>
             <div className="container-images" data-aos="fade-up">
               <img
+                loading="lazy"
+                decoding="async"
                 className="workshop-img side-image"
                 src="assets/workshop_1.jpg"
                 alt="Virtual Sketch workshop"
                 data-aos="fade-right"
               />
               <img
+                loading="lazy"
+                decoding="async"
                 className="workshop-img center-image"
                 src="assets/workshop_2.jpg"
                 alt="Live Sketch workshop"
                 data-aos="fade-down"
               />
               <img
+                loading="lazy"
+                decoding="async"
                 className="workshop-img side-image"
                 src="assets/workshop_3.jpg"
                 alt="Student at live workshop"
@@ -310,6 +334,8 @@ const Home: FC<HomeProps> = () => {
               <div className="service-card" data-aos="fade-up">
                 <div className="service-image">
                   <img
+                    loading="lazy"
+                    decoding="async"
                     src="assets/frame_gift.jpeg"
                     alt="Custom Artwork Creation"
                   />
@@ -333,7 +359,12 @@ const Home: FC<HomeProps> = () => {
 
               <div className="service-card" data-aos="fade-up">
                 <div className="service-image">
-                  <img src="assets/buddha_mural.jpeg" alt="Large Scale Works" />
+                  <img
+                    loading="lazy"
+                    decoding="async"
+                    src="assets/buddha_mural.jpeg"
+                    alt="Large Scale Works"
+                  />
                 </div>
                 <div className="service-content">
                   <h4>Transform Spaces with Captivating Murals</h4>
@@ -359,6 +390,8 @@ const Home: FC<HomeProps> = () => {
               <div className="service-card" data-aos="fade-up">
                 <div className="service-image">
                   <img
+                    loading="lazy"
+                    decoding="async"
                     src="assets/digital_illustration.jpeg"
                     alt="Digital Illustrations"
                   />
@@ -401,8 +434,10 @@ const Home: FC<HomeProps> = () => {
                       </span>
                     </div>
                     <div className="testimonial-image">
-                      <img
-                        src={testimonial.imageLink}
+                      <ArtworkImage
+                        loading="lazy"
+                        decoding="async"
+                        image={testimonial}
                         alt="Client or Artwork"
                       />
                     </div>
@@ -412,7 +447,7 @@ const Home: FC<HomeProps> = () => {
             </div>
           </div>
         </div>
-      )}
+      }
     </div>
   );
 };

@@ -1,0 +1,80 @@
+{
+  "branch": "feature/gallery-performance-urban-sketches",
+  "categories": {
+    "before": 13,
+    "after": 19,
+    "added": [
+      "Comic & Superhero Art",
+      "Film & Book Characters",
+      "Anime & Manga",
+      "Cartoons & Animation",
+      "Original Characters",
+      "Hand-drawn Illustrations"
+    ]
+  },
+  "images": {
+    "maximumPerWork": 10,
+    "cover": "Exactly one selected image in Works",
+    "featured": "Exactly one selected image when the work is featured; independently selectable",
+    "detail": "All images; selected cover first; additional images lazy-load",
+    "compatibility": "Existing single-image records supported without migration"
+  },
+  "details": {
+    "fields": [
+      "Year",
+      "Collection",
+      "Medium",
+      "Style / Technique",
+      "Format",
+      "Dimensions",
+      "Location",
+      "Sketch date",
+      "Description",
+      "Story",
+      "Instagram"
+    ],
+    "emptyValues": "Hidden",
+    "themes": "Light/dark and mobile verified; theme passed to the Bootstrap portal"
+  },
+  "verification": {
+    "unitComponent": {
+      "passed": 69,
+      "failed": 0
+    },
+    "migration": {
+      "passed": 19,
+      "failed": 0
+    },
+    "productionBrowserChecks": {
+      "passed": 5,
+      "failed": 0
+    },
+    "imageAudit": {
+      "checked": 33,
+      "failures": [],
+      "ended": true
+    },
+    "componentBrowserChecks": {
+      "passed": true,
+      "checks": [
+        "independent single cover and featured choice",
+        "detail shows both full images, cover first",
+        "formatted populated fields and hidden empty fields",
+        "light/dark editor styling",
+        "mobile detail and editor fit",
+        "multiple file input and removal"
+      ],
+      "consoleErrors": [],
+      "remoteWrites": 0
+    },
+    "typescript": "passed",
+    "eslint": "passed",
+    "productionBuild": "passed",
+    "currentLiveWorkCount": 33
+  },
+  "limitations": [
+    "Upload and save/retry tests use mocked Firebase; no authenticated live test posts or remote writes were made.",
+    "Original and removed-image Storage objects are retained; removal detaches a photo from the work.",
+    "Existing CRA dependency/Browserslist notices remain."
+  ]
+}

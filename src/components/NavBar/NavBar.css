@@ -94,3 +94,4 @@
     filter:var(--invert-filter);
   }
 }
+.navbar-brand{gap:16px}.navbar-brand .title{padding-left:0}@media(min-width:992px){#basic-navbar-nav{justify-content:flex-end}}

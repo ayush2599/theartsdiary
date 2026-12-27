@@ -1,0 +1,33 @@
+@font-face {
+  font-family: Syne;
+  src: url("../../public/assets/Syne-Regular.ttf");
+}
+body {
+  font-family: Syne, sans-serif;
+  background: var(--light-background-color);
+  color: var(--text-color);
+}
+.preview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.preview-actions button {
+  background: var(--background-color);
+  color: var(--text-color);
+  border: 1px solid #8888;
+  padding: 9px;
+}
+.preview-projections {
+  display: flex;
+  gap: 20px;
+}
+.preview-projections img {
+  width: 130px;
+  height: 140px;
+  object-fit: contain;
+}
+.artwork-detail-images img {
+  max-width: 100%;
+}

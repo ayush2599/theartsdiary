@@ -1,5 +1,3 @@
-import { Timestamp } from "firebase/firestore";
-
 export interface testimonialFields {
     name: string;
     review: string;

@@ -1,0 +1,21 @@
+{
+  "unitTests": 42,
+  "unitSuites": 10,
+  "focusedBrowserChecks": 5,
+  "focusedBrowserStatus": "passed",
+  "productionBuild": "passed",
+  "typescript": "passed",
+  "lint": "passed",
+  "galleryImagesVerifiedInBroaderRun": 34,
+  "broaderRun": {
+    "passed": 11,
+    "networkImageTimeouts": 1,
+    "note": "The timed-out mobile check passed in the subsequent focused run. A redundant full rerun was stopped after its audit stalled."
+  },
+  "changes": [
+    "Static urban strips; no playback controls",
+    "Two images per strip on mobile",
+    "Decorative gallery ending",
+    "Full-opacity thumbnails with cache-safe load tracking"
+  ]
+}

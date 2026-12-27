@@ -1,3 +1,6 @@
+import WorksTable from "./WorksTable";
+import { rebuildCatalog } from "../../lib/gallery";
+import { clearPublicCache } from "../../lib/cache";
 import { FC, useState, useEffect } from "react";
 import { Tab, Tabs, Table, Button } from "react-bootstrap";
 import { collection, getDocs, doc, deleteDoc } from "firebase/firestore";
@@ -11,7 +14,7 @@ import { OrderFormData } from "../../interface/OrderFormData";
 import { testimonial } from "../../interface/testimonial";
 import { commissionWork } from "../../interface/commissionWork";
 import AdminLogin from "../AdminLogin/AdminLogin";
-import { useAuthState } from 'react-firebase-hooks/auth';
+import { useAuthState } from "react-firebase-hooks/auth";
 
 interface AdminProps {}
 
@@ -28,11 +31,11 @@ const Admin: FC<AdminProps> = () => {
   useEffect(() => {
     document.title = "Admin | The Arts Diary";
     if (user) {
-    fetchMyWorks();
-    fetchFaq();
-    fetchOrders();
-    fetchTestimonials();
-    fetchCommissions();
+      fetchMyWorks();
+      fetchFaq();
+      fetchOrders();
+      fetchTestimonials();
+      fetchCommissions();
     }
   }, [user]);
 
@@ -51,7 +54,7 @@ const Admin: FC<AdminProps> = () => {
   const handleLogout = async () => {
     try {
       await auth.signOut();
-      navigate('/home');
+      navigate("/home");
     } catch (error) {
       console.error("Error signing out: ", error);
     }
@@ -102,17 +105,19 @@ const Admin: FC<AdminProps> = () => {
     const querySnapshot = await getDocs(collection(db, "commissionWorks"));
     setCommissions(
       querySnapshot.docs.map(
-        (doc) => ({ ...doc.data(), id: doc.id } as commissionWork)
-      )
+        (doc) => ({ ...doc.data(), id: doc.id }) as commissionWork,
+      ),
     );
   };
 
-   // Fetch works when the component mounts
+  // Fetch works when the component mounts
 
   const handleDelete = async (documentId: string | null) => {
     try {
       if (documentId) {
-        await deleteDoc(doc(db, "myWorks", documentId)); // Use the document ID as the unique identifier
+        await deleteDoc(doc(db, "myWorks", documentId));
+        clearPublicCache();
+        await rebuildCatalog(); // Use the document ID as the unique identifier
         console.log(`Document with ID ${documentId} deleted successfully`);
         fetchMyWorks(); // Fetch works again to update the list
       }
@@ -129,7 +134,8 @@ const Admin: FC<AdminProps> = () => {
   const handleFaqDelete = async (documentId: string | null) => {
     try {
       if (documentId) {
-        await deleteDoc(doc(db, "faqs", documentId)); // Use the document ID as the unique identifier
+        await deleteDoc(doc(db, "faqs", documentId));
+        clearPublicCache(); // Use the document ID as the unique identifier
         console.log(`Document with ID ${documentId} deleted successfully`);
         fetchFaq(); // Fetch works again to update the list
       }
@@ -154,7 +160,8 @@ const Admin: FC<AdminProps> = () => {
   const handleOrderDelete = async (documentId: string | null) => {
     try {
       if (documentId) {
-        await deleteDoc(doc(db, "orders", documentId)); // Use the document ID as the unique identifier
+        await deleteDoc(doc(db, "orders", documentId));
+        clearPublicCache(); // Use the document ID as the unique identifier
         console.log(`Document with ID ${documentId} deleted successfully`);
         fetchOrders(); // Fetch works again to update the list
       }
@@ -166,7 +173,8 @@ const Admin: FC<AdminProps> = () => {
   const handleTestimonialDelete = async (documentId: string | null) => {
     try {
       if (documentId) {
-        await deleteDoc(doc(db, "testimonials", documentId)); // Use the document ID as the unique identifier
+        await deleteDoc(doc(db, "testimonials", documentId));
+        clearPublicCache(); // Use the document ID as the unique identifier
         console.log(`Document with ID ${documentId} deleted successfully`);
         fetchTestimonials(); // Fetch works again to update the list
       }
@@ -178,7 +186,8 @@ const Admin: FC<AdminProps> = () => {
   const handleCommissionDelete = async (documentId: string | null) => {
     try {
       if (documentId) {
-        await deleteDoc(doc(db, "commissionWorks", documentId)); // Use the document ID as the unique identifier
+        await deleteDoc(doc(db, "commissionWorks", documentId));
+        clearPublicCache(); // Use the document ID as the unique identifier
         console.log(`Document with ID ${documentId} deleted successfully`);
         fetchCommissions(); // Fetch works again to update the list
       }
@@ -197,54 +206,18 @@ const Admin: FC<AdminProps> = () => {
 
       <div className="admin">
         <Tabs defaultActiveKey="works">
+          <Tab eventKey="gallery-tools" title="Gallery tools">
+            <Button onClick={() => navigate("/admin/gallery-tools")}>
+              Optimize existing images and rebuild filters
+            </Button>
+          </Tab>
           <Tab eventKey="works" title="Works" className="">
-            <Table bordered hover className="custom-table">
-              <thead>
-                <tr>
-                  <th>Title</th>
-                  <th>Year</th>
-                  <th>Category</th>
-                  <th>
-                    Actions
-                    <Button
-                      className="add-new"
-                      onClick={() => {
-                        navigate("/admin/newwork");
-                      }}
-                    >
-                      <FontAwesomeIcon icon="add" />
-                    </Button>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {myWorks.map((work) => (
-                  <tr key={work.id}>
-                    <td>{work.title}</td>
-                    <td>{work.year}</td>
-                    <td>{work.category}</td>
-                    <td>
-                      <Button
-                        variant="info"
-                        onClick={() => handleEdit(work)}
-                        className="action-button"
-                      >
-                        <FontAwesomeIcon icon="edit" />
-                      </Button>
-                      <Button
-                        variant="danger"
-                        onClick={() => {
-                          handleDelete(work.id ? work.id : null); // Call the delete function with the document ID
-                        }}
-                        className="action-button"
-                      >
-                        <FontAwesomeIcon icon="trash" />
-                      </Button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </Table>
+            <WorksTable
+              works={myWorks}
+              onAdd={() => navigate("/admin/newwork")}
+              onEdit={handleEdit}
+              onDelete={handleDelete}
+            />
           </Tab>
           <Tab eventKey="comission" title="Commission Works">
             <Table bordered hover className="custom-table">
@@ -284,7 +257,7 @@ const Admin: FC<AdminProps> = () => {
                         variant="danger"
                         onClick={() => {
                           handleCommissionDelete(
-                            commission.id ? commission.id : null
+                            commission.id ? commission.id : null,
                           );
                         }}
                         className="action-button"
@@ -337,7 +310,7 @@ const Admin: FC<AdminProps> = () => {
                         variant="danger"
                         onClick={() => {
                           handleTestimonialDelete(
-                            testimonial.id ? testimonial.id : null
+                            testimonial.id ? testimonial.id : null,
                           );
                         }}
                         className="action-button"

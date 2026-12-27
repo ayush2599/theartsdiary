@@ -1,0 +1,51 @@
+{
+  "branch": "feature/gallery-performance-urban-sketches",
+  "scope": "Defined artwork taxonomy, Add/Edit dropdowns, medium filter, batch metadata/image migration",
+  "options": {
+    "categories": 13,
+    "mediums": 16,
+    "styles": 13,
+    "formats": 9
+  },
+  "unitAndComponent": {
+    "passed": 51,
+    "failed": 0
+  },
+  "migrationChecks": {
+    "passed": 17,
+    "failed": 0
+  },
+  "staticChecks": {
+    "typescript": "passed",
+    "eslint": "passed",
+    "productionBuild": "passed"
+  },
+  "browser": {
+    "passed": 5,
+    "failed": 0,
+    "checks": [
+      "direct URL filters and clear",
+      "all 34 gallery images",
+      "live medium/year filtering",
+      "light/dark/mobile filter fit",
+      "cached thumbnail opacity"
+    ],
+    "finalMobileRefinement": "passed in an additional production Chromium run"
+  },
+  "migrationPreview": {
+    "works": 34,
+    "blocked": 0,
+    "preparedImages": 102,
+    "preparationFailures": 0,
+    "originalBytes": 29810997,
+    "thumbnailBytes": 1394134,
+    "thumbnailByteReductionPercent": 95.3,
+    "collectionReview": 34,
+    "remoteWrites": 0
+  },
+  "limitations": [
+    "Authenticated live apply/rollback not executed; requires local Firebase admin login.",
+    "Collection/subject cannot be inferred from the existing material labels. Original category retained.",
+    "Existing CRA Babel dependency and outdated Browserslist warnings remain."
+  ]
+}

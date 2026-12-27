@@ -37,7 +37,7 @@ const About: FC<AboutProps> = () => {
 
     <div className="about-container">
       <div className="container-image about-container-image" data-aos="fade-up">
-        <img src="assets/about_profile.jpg" alt="Ayush at work" />
+        <img loading="lazy" decoding="async" src="assets/about_profile.jpg" alt="Ayush at work" />
       </div>
 
       <div className="container-text about-container-text">

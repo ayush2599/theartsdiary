@@ -1,0 +1,728 @@
+{
+  "status": "REVIEW ONLY — no Firebase content changes or merges made",
+  "capturedAt": "2026-12-27T17:06:26.001Z",
+  "worksReviewed": 33,
+  "filterDecision": "Keep existing Category, Medium and Year filters for this 33-work collection. Do not add extra public controls in this change.",
+  "adminColumns": [
+    "Preview",
+    "Title",
+    "Year",
+    "Category",
+    "Medium",
+    "Style",
+    "Format / Size",
+    "Images (cover/featured positions)",
+    "Featured destinations",
+    "Actions"
+  ],
+  "summary": {
+    "keep": 5,
+    "cleanup": 23,
+    "optionalEnrichment": 5,
+    "clarifications": 7,
+    "mergeGroups": 5,
+    "possibleWorksAfterAllApprovedMerges": 28
+  },
+  "explicitDoNotMerge": [
+    {
+      "numbers": [
+        14,
+        19
+      ],
+      "reason": "User confirmed these are different Priyal Gor works (2018 A3 and 2020 A5). The distinct 2024 saree work (#30) also remains separate."
+    }
+  ],
+  "mergeGroups": [
+    {
+      "key": "M1",
+      "title": "Stephen Hawking",
+      "numbers": [
+        1,
+        29
+      ],
+      "keep": 1,
+      "cover": 1,
+      "featured": 1,
+      "isFeatured": false,
+      "year": "2019",
+      "confidence": "High: same portrait, year, material and dimensions; one clean image and one presentation photo.",
+      "question": "Approve the merge and the title spelling Stephen Hawking.",
+      "keepId": "2kgqW1A7IFwbD1G1rDfd",
+      "sourceIds": [
+        "2kgqW1A7IFwbD1G1rDfd",
+        "iz5JrBPv4UPRNlT2LUN8"
+      ],
+      "proposedCoverSourceId": "2kgqW1A7IFwbD1G1rDfd",
+      "proposedFeaturedSourceId": "2kgqW1A7IFwbD1G1rDfd"
+    },
+    {
+      "key": "M2",
+      "title": "The Witcher",
+      "numbers": [
+        3,
+        15
+      ],
+      "keep": 15,
+      "cover": 15,
+      "featured": 15,
+      "isFeatured": false,
+      "year": "2020",
+      "confidence": "High: same composition and 6ft × 4ft TFAC artwork; near-identical descriptions.",
+      "question": "Approve the merge; optionally recategorize as Film & Book Characters.",
+      "keepId": "MNpRs8Etx8va4MCefK24",
+      "sourceIds": [
+        "6wUYZcJ3O57FJ02ryxXO",
+        "MNpRs8Etx8va4MCefK24"
+      ],
+      "proposedCoverSourceId": "MNpRs8Etx8va4MCefK24",
+      "proposedFeaturedSourceId": "MNpRs8Etx8va4MCefK24"
+    },
+    {
+      "key": "M3",
+      "title": "Shreya Ghoshal",
+      "numbers": [
+        16,
+        28
+      ],
+      "keep": 28,
+      "cover": 28,
+      "featured": 16,
+      "isFeatured": true,
+      "year": "2020",
+      "confidence": "High: the presentation photograph contains the same standalone portrait on its right side; descriptions match.",
+      "question": "Approve one work with the clean portrait as cover and the existing presentation photo kept as its Home featured image.",
+      "keepId": "iOCChaUEdzmrWF68yCfE",
+      "sourceIds": [
+        "OlyouozSInTeI1X4N7MN",
+        "iOCChaUEdzmrWF68yCfE"
+      ],
+      "proposedCoverSourceId": "iOCChaUEdzmrWF68yCfE",
+      "proposedFeaturedSourceId": "OlyouozSInTeI1X4N7MN"
+    },
+    {
+      "key": "M4",
+      "title": "Sonu Nigam",
+      "numbers": [
+        22,
+        24
+      ],
+      "keep": 22,
+      "cover": 22,
+      "featured": 24,
+      "isFeatured": true,
+      "year": "2019",
+      "confidence": "High: the presentation photo contains the same framed drawing; descriptions match.",
+      "question": "Approve one work with the clean portrait as cover and the existing presentation photo kept as its Home featured image.",
+      "keepId": "UagrMnpJLuiCwvKqWEAY",
+      "sourceIds": [
+        "UagrMnpJLuiCwvKqWEAY",
+        "Vd4GLhTf1yO39lA5QDpC"
+      ],
+      "proposedCoverSourceId": "UagrMnpJLuiCwvKqWEAY",
+      "proposedFeaturedSourceId": "Vd4GLhTf1yO39lA5QDpC"
+    },
+    {
+      "key": "M5",
+      "title": "Scarce",
+      "numbers": [
+        25,
+        33
+      ],
+      "keep": 25,
+      "cover": 25,
+      "featured": 25,
+      "isFeatured": false,
+      "year": "Needs confirmation: 2018 or 2019",
+      "confidence": "Same visible artwork and dimensions, photographed alone and with its maker; the recorded years conflict.",
+      "question": "Confirm the correct artwork year before approving this merge. October 2018 is recorded in the richer description.",
+      "keepId": "Vu4P7QlR2tHXMrxp5M53",
+      "sourceIds": [
+        "Vu4P7QlR2tHXMrxp5M53",
+        "yrOEO3rlrqsDMHUpm37G"
+      ],
+      "proposedCoverSourceId": "Vu4P7QlR2tHXMrxp5M53",
+      "proposedFeaturedSourceId": "Vu4P7QlR2tHXMrxp5M53"
+    }
+  ],
+  "proposals": [
+    {
+      "number": 1,
+      "id": "2kgqW1A7IFwbD1G1rDfd",
+      "title": "Stephen Hawkings",
+      "year": 2019,
+      "beforeHash": "51bdf3b919b327e028876fa8a693784df4af164cd4eeb9a66fd7d537fdd942e6",
+      "action": "Conservative cleanup",
+      "requiresClarification": false,
+      "currentDescription": "Stephen Hawking' - Hyper-Realistic Charcoal Art made in collaboration with TFAC\n\n______\n\nMaking this tribute artwork to the genius, Stephen Hawking was an honour for all the immense contribution he made to the field of physics and quantum science, be it his proof on the existence of black holes or the theory on quantum gravitation.\n\nThis artwork was probably the most challenging one from all the works at TFAC, specially for all the hard work the whole team had put up to create this work in just 4 days.",
+      "proposedDescription": "Created in collaboration with TFAC.\n\nMaking this tribute artwork to the genius, Stephen Hawking was an honour for all the immense contribution he made to the field of physics and quantum science, be it his proof on the existence of black holes or the theory on quantum gravitation.\n\nThis artwork was probably the most challenging one from all the works at TFAC, specially for all the hard work the whole team had put up to create this work in just 4 days.",
+      "notes": [
+        "Remove the repeated title/style/medium heading and divider lines; preserve the tribute, four-day effort and TFAC credit."
+      ],
+      "questions": [],
+      "suggestedFieldChanges": [
+        "Correct title to Stephen Hawking; apply the same spelling to the paired post."
+      ]
+    },
+    {
+      "number": 2,
+      "id": "5Y4hmlDYL7crng189687",
+      "title": "Hyper Realistic Eye",
+      "year": 2022,
+      "beforeHash": "c6618ddd7f444a103527b24941e227ff96b5ad4b8759110d2ca93d62c5fadbca",
+      "action": "Conservative cleanup",
+      "requiresClarification": false,
+      "currentDescription": "Made this sketch as a practice work. An eye is very complex and beautiful. It can express many emotions and thoughts without words. That’s why I decided to challenge myself and sketch a hyper realistic human eye using only charcoal on an A5 size paper. This was a new experience for me, as I usually prefer using graphite on paper or work with charcoal on larger scales wooden boards and the techniques required is different. I wanted to try out different ways and see how much detail I could achieve with only charcoal on paper, and I’m happy with the result. I hope you like it too.\n\n_________\n\n🔹 Medium : Camel Charcoal stick\n\n🔹 Paper : Bustro A5 sketchpad\n\n🔹 Time : 5+ hrs",
+      "proposedDescription": "Made this sketch as a practice work. An eye is very complex and beautiful. It can express many emotions and thoughts without words. That’s why I decided to challenge myself and sketch a hyper realistic human eye using only charcoal on an A5 size paper. This was a new experience for me, as I usually prefer using graphite on paper or work with charcoal on larger scales wooden boards and the techniques required is different. I wanted to try out different ways and see how much detail I could achieve with only charcoal on paper, and I’m happy with the result. I hope you like it too.\n\n🔹 Medium : Camel Charcoal stick\n\n🔹 Paper : Bustro A5 sketchpad\n\n🔹 Time : 5+ hrs",
+      "notes": [
+        "Remove decorative dividers only; retain all unique facts."
+      ],
+      "questions": [],
+      "suggestedFieldChanges": [
+        "The photo shows a spiral-bound page, while Format is Standard. Confirm whether Sketchbook Page is the intended format. Medium is correctly recorded as Charcoal; no change to Graphite is proposed."
+      ]
+    },
+    {
+      "number": 3,
+      "id": "6wUYZcJ3O57FJ02ryxXO",
+      "title": "The Witcher",
+      "year": 2020,
+      "beforeHash": "4e414243d92e3cbbea98e0cc5359ca0b91ccacdefb2e16d47a3fc60fc0cbffb6",
+      "action": "Conservative cleanup",
+      "requiresClarification": false,
+      "currentDescription": "'The Witcher' - Hyper-Realistic Charcoal Art\n\n_______\n\nDetermination, excitement, confusion, backache & sleepless nights lead to the creation of this amazing artwork!\n\nThis is my last artwork from my 4 years at TFAC! I'll surely miss working on an artwork at this scale with so many talented people at a place, bunking almost all the classes with days and nights of work to finish these artwork and setting up these at early sleepless morning for open exhibition.\n\nCouldn't be thankful enough to @thefineartsclubvit for letting me work with all the amazing artists throughout the years and making me confident enough in working and creating amongst the most challenging & hyper realistic artworks possible.\n\n____\n\n▪️ Medium : Charcoal on Wooden Plank\n\n▪️ Dimension : 6ft x 4ft\n\n▪️ Time taken : 7 days\n\n▪️ Collaboration Artwork with : @thefineartsclubvit\n\n▪️ Artwork from : Feb, 2020\n\n______",
+      "proposedDescription": "Determination, excitement, confusion, backache & sleepless nights lead to the creation of this amazing artwork!\n\nThis is my last artwork from my 4 years at TFAC! I'll surely miss working on an artwork at this scale with so many talented people at a place, bunking almost all the classes with days and nights of work to finish these artwork and setting up these at early sleepless morning for open exhibition.\n\nCouldn't be thankful enough to @thefineartsclubvit for letting me work with all the amazing artists throughout the years and making me confident enough in working and creating amongst the most challenging & hyper realistic artworks possible.\n\nSurface: Wooden plank.\n\n▪️ Time taken : 7 days\n\n▪️ Collaboration Artwork with : @thefineartsclubvit\n\n▪️ Artwork from : Feb, 2020",
+      "notes": [
+        "Remove title/style/material heading and repeated dimensions. Keep the wooden surface, seven days, TFAC collaboration and February 2020 detail."
+      ],
+      "questions": [],
+      "suggestedFieldChanges": [
+        "Consider Film & Book Characters instead of Portraits; medium/style already describe the technique."
+      ]
+    },
+    {
+      "number": 4,
+      "id": "9JNTLPFnNRhR8a4T5LM2",
+      "title": "Shahrukh Khan - Miniature",
+      "year": 2021,
+      "beforeHash": "a94066a2748f7398c61c27def6a0a47daf7639d4b4a7838d3934553d4b131d4c",
+      "action": "Conservative cleanup",
+      "requiresClarification": false,
+      "currentDescription": "'Ammi jaan kehti thi koi dhandha chota nahi hota, aur dhandhe se bada koi dharm nahi hota'\n\n______\n\nShahrukh Khan - Miniature Sketch\n\n@iamsrk\n\n▪️ Size: 2.1cm x 3cm\n\n▪️ Time taken: 3 hours\n\n▪️ Inspired by: @sushmitkishore\n\n______\n\nI always wanted to try out doing miniature sketch after I saw @sushmitkishore doing sketches smaller than a centimetre which seemed quite impossible with naked eyes. I even quitted the idea of trying this multiple times as it seemed nowhere possible.\n\nBut after trying this artwork, it seems very much possible. This is a skill that I shall master soon. All it takes is effort to try and patience! And what could be better than starting with SRK.",
+      "proposedDescription": "'Ammi jaan kehti thi koi dhandha chota nahi hota, aur dhandhe se bada koi dharm nahi hota'\n\n@iamsrk\n\n▪️ Time taken: 3 hours\n\n▪️ Inspired by: @sushmitkishore\n\nI always wanted to try out doing miniature sketch after I saw @sushmitkishore doing sketches smaller than a centimetre which seemed quite impossible with naked eyes. I even quitted the idea of trying this multiple times as it seemed nowhere possible.\n\nBut after trying this artwork, it seems very much possible. This is a skill that I shall master soon. All it takes is effort to try and patience! And what could be better than starting with SRK.",
+      "notes": [
+        "Remove the repeated miniature title and exact dimensions; preserve the opening quote, three hours, inspiration credit and personal story."
+      ],
+      "questions": [],
+      "suggestedFieldChanges": []
+    },
+    {
+      "number": 5,
+      "id": "DMwvut7Y8sjc56XRuX6h",
+      "title": "Sunil Chhetri",
+      "year": 2019,
+      "beforeHash": "352d792c1863332b24848485510a44c5528dfcf828d517bf2142ad58c5432881",
+      "action": "Conservative cleanup",
+      "requiresClarification": false,
+      "currentDescription": "Sunil Chhetri - Tribute Charcoal Art made in collaboration with TFAC\n\n______\n\nSharing all the series of artwork from TFAC as getting to work on all these life-sized artworks was the best part of being there!\n\nKudos to the team who worked along with me on this artwork 👏❤️\n\nDo check them out as they are amazing!\n\n______\n\n▪️ Medium: Charcoal on Wooden Plank\n\n▪️ Dimension: 6ft x 4ft",
+      "proposedDescription": "A tribute to Sunil Chhetri, created in collaboration with TFAC.\n\nSharing all the series of artwork from TFAC as getting to work on all these life-sized artworks was the best part of being there!\n\nKudos to the team who worked along with me on this artwork 👏❤️\n\nDo check them out as they are amazing!\n\nSurface: Wooden plank.",
+      "notes": [
+        "Remove the repeated medium/dimensions while retaining the tribute, team credit and wooden support. There is only one current Sunil Chhetri post."
+      ],
+      "questions": [],
+      "suggestedFieldChanges": []
+    },
+    {
+      "number": 6,
+      "id": "Efn7q9fAz8IofIgexTGv",
+      "title": "The Purr-fect Pair",
+      "year": 2023,
+      "beforeHash": "b7dbf60cc176cc95531c2908c4d9182bce8bfe70e03fe2b9519a970ccc20fdfb",
+      "action": "Conservative cleanup",
+      "requiresClarification": true,
+      "currentDescription": "Started this artwork almost 4 months back and had taken a long break in between as not every day you feel equally inspired. Picked up my pencil again recently and there couldn't have been a better therapy to deal with all the lows.\n\nMaking this artwork was challenging and fun to work on the fur details, especially since I made an art after long and never sketched animals before. But I’m quite proud of how it turned out and I hope you like it too.\n\n_________\n\n🔹 Medium : Graphite (Mars Lumograph pencils)\n\n🔹 Paper : Bustro A5 sketchpad\n\n🔹 Dimensions : 21 x 13.5 cm\n\n🔹 Time taken : 25 hrs +-",
+      "proposedDescription": "Started this artwork almost 4 months back and had taken a long break in between as not every day you feel equally inspired. Picked up my pencil again recently and there couldn't have been a better therapy to deal with all the lows.\n\nMaking this artwork was challenging and fun to work on the fur details, especially since I made an art after long and never sketched animals before. But I’m quite proud of how it turned out and I hope you like it too.\n\nPencils: Mars Lumograph.\n\n🔹 Paper : Bustro A5 sketchpad\n\n🔹 Dimensions : 21 x 13.5 cm\n\n🔹 Time taken : 25 hrs +-",
+      "notes": [
+        "Keep the pencil brand, paper, working time and narrative. Do not remove the numeric dimensions until the size discrepancy is resolved."
+      ],
+      "questions": [
+        "Size says A5, while the description says 21 × 13.5 cm. Confirm whether these describe the paper and drawing area separately."
+      ],
+      "suggestedFieldChanges": []
+    },
+    {
+      "number": 7,
+      "id": "FV1rW0oGyzVgRvkxjO3s",
+      "title": "Neon",
+      "year": 2021,
+      "beforeHash": "c1f3d3aab5f3f26653e8c509d6f91e87bfede57d91078b2866e621160d790f89",
+      "action": "Conservative cleanup",
+      "requiresClarification": false,
+      "currentDescription": "Here's my second attempt into digital art. Picking up this artwork was a tough decision and equally challenging, but I have enjoyed every single minute spent on this work and this medium ❤️\n\n_________\n\n🔹 Medium : Digital Art\n\n🔹 Tools : Adobe Photoshop\n\n🔹 Time : 15 hrs\n\n🔹 Reference : Pinterest\n\n🔹 No digital pen/tablet, solely made using mouse",
+      "proposedDescription": "Here's my second attempt into digital art. Picking up this artwork was a tough decision and equally challenging, but I have enjoyed every single minute spent on this work and this medium ❤️\n\n🔹 Tools : Adobe Photoshop\n\n🔹 Time : 15 hrs\n\n🔹 Reference : Pinterest\n\n🔹 No digital pen/tablet, solely made using mouse",
+      "notes": [
+        "Remove only the generic Digital Art label. Photoshop, mouse-only technique, time and reference are unique details and remain."
+      ],
+      "questions": [],
+      "suggestedFieldChanges": []
+    },
+    {
+      "number": 8,
+      "id": "H1YQXW3wzP1Z2H12pXUM",
+      "title": "Chester Bennington - Collab with TFAC",
+      "year": 2018,
+      "beforeHash": "74c538a2b0b6a6d270bd8a326d5cbb03c21a71b6478f586fb7b7c71b7fc1e593",
+      "action": "Keep",
+      "requiresClarification": false,
+      "currentDescription": "A tribute to the Linkin Park frontman, lead singer, and musician Chester Bennington this Riviera ✨\n\nAlmost a month of dedication with such amazing artists at VIT and this is the end result we produced!!\n\nIt was a really great experience and a great place to learn working with such talented people ❣️\n\nCouldn't be enough grateful to TFAC for giving me an opportunity to work on this piece!",
+      "proposedDescription": "A tribute to the Linkin Park frontman, lead singer, and musician Chester Bennington this Riviera ✨\n\nAlmost a month of dedication with such amazing artists at VIT and this is the end result we produced!!\n\nIt was a really great experience and a great place to learn working with such talented people ❣️\n\nCouldn't be enough grateful to TFAC for giving me an opportunity to work on this piece!",
+      "notes": [
+        "Keep the tribute, exhibition context, month of teamwork and TFAC acknowledgement. No metadata footer needs removing."
+      ],
+      "questions": [],
+      "suggestedFieldChanges": []
+    },
+    {
+      "number": 9,
+      "id": "IfZhV049MznG6JkoI9OZ",
+      "title": "Backpack | Inktober'24",
+      "year": 2024,
+      "beforeHash": "6ddb2abc3cb8394988463d5bd8724c7f1dc4e9fa928fce4492ab94445a78ccf9",
+      "action": "Keep",
+      "requiresClarification": false,
+      "currentDescription": "Under the stars, where the journey pauses but never ends. ✨\n\nInktober'24 | Day 1 - Backpack",
+      "proposedDescription": "Under the stars, where the journey pauses but never ends. ✨\n\nInktober'24 | Day 1 - Backpack",
+      "notes": [
+        "Keep the poetic line and Inktober 2024 / Day 1 / Backpack context. Series and challenge day have no dedicated fields yet."
+      ],
+      "questions": [],
+      "suggestedFieldChanges": []
+    },
+    {
+      "number": 10,
+      "id": "JgUGbPSxpJPddiwAuKpi",
+      "title": "The Beauty Within",
+      "year": 2022,
+      "beforeHash": "69ece493d52fe170a9285b169bec7575c910999f9f0999b2a12cdc53533b8adb",
+      "action": "Conservative cleanup",
+      "requiresClarification": false,
+      "currentDescription": "Beginning my 2022 posts with the piece that I finished recently, and to many more coming this year 🥂\n\nStarted this artwork in July 2019 and this remained in my pending works for a long time. Was fortunate enough that the pandemic and lockdown allowed me to complete this piece.\n\nMedium : Graphite\n\nPaper : Canson C'a grain 180gms\n\nTime taken : 110+ hrs\n\nSize : 11.7 x 16.5 inches (A3)\n\nOriginal Reference : Iron Cage by Silvio Giannini\n\nThis artwork has been the most challenging and fun to work with considering the amount of details and textures it has.\n\nWorking on this artwork was all about observing and understanding all the little details, exploring different techniques, revisiting and redoing multiple times and yet keeping my patience.\n\nHonestly, was very much doubtful on how much I can achieve in this, but super satisfied with the outcome. Hope you all love it as well ❤️",
+      "proposedDescription": "Beginning my 2022 posts with the piece that I finished recently, and to many more coming this year 🥂\n\nStarted this artwork in July 2019 and this remained in my pending works for a long time. Was fortunate enough that the pandemic and lockdown allowed me to complete this piece.\n\nPaper : Canson C'a grain 180gms\n\nTime taken : 110+ hrs\n\nOriginal Reference : Iron Cage by Silvio Giannini\n\nThis artwork has been the most challenging and fun to work with considering the amount of details and textures it has.\n\nWorking on this artwork was all about observing and understanding all the little details, exploring different techniques, revisiting and redoing multiple times and yet keeping my patience.\n\nHonestly, was very much doubtful on how much I can achieve in this, but super satisfied with the outcome. Hope you all love it as well ❤️",
+      "notes": [
+        "Remove the generic medium and equivalent A3 dimensions; retain Canson paper weight, 110+ hours, Silvio Giannini reference and the 2019-to-2022 process story."
+      ],
+      "questions": [],
+      "suggestedFieldChanges": []
+    },
+    {
+      "number": 11,
+      "id": "KHFwOXfEyaZk14rA0kd6",
+      "title": "The Teeth",
+      "year": 2020,
+      "beforeHash": "f06d2fd8bf64c5204616959ffdd7759c4c37f1f9e134b63a0c1cb62b6656fe3d",
+      "action": "Conservative cleanup",
+      "requiresClarification": false,
+      "currentDescription": "Charcoal work made during Inktober 2020 for the theme 'Theeth'",
+      "proposedDescription": "An Inktober 2020 artwork created for the prompt 'Teeth'.",
+      "notes": [
+        "Remove the redundant material reference and correct Theeth to Teeth; retain the challenge context."
+      ],
+      "questions": [],
+      "suggestedFieldChanges": []
+    },
+    {
+      "number": 12,
+      "id": "Kjw0MB6iXpKo7S7VFVKF",
+      "title": "'Oops! I Ate the Art' - A Hyper-realistic Cupcake Art 🧁",
+      "year": 2024,
+      "beforeHash": "f9f98276082770cb7e684d6bad971bd3088a4ee5855a1d2581263c8b76c8c916",
+      "action": "Conservative cleanup",
+      "requiresClarification": true,
+      "currentDescription": "Hello everyone! I'm excited to unveil my first artwork of 2024, and this time, it's bursting with color! You're familiar with my monochrome sketches and a few illustrations, but diving into the world of colored artwork has been a thrilling and challenging journey for me. It's something I've been eager to explore for a very long time and here's my first attempt in trying out the prisma color pencils.\n\nTransitioning from a monochrome medium, where layering shades, blending, and detailing have their unique methods, was initially overwhelming. Embarking on this project, I faced both the excitement of challenge and the thrills of a creative roller-coaster. Exploring different art mediums taught me a big lesson: it's not the tools, but your vision and skills that truly bring art to life. Each medium is an exciting journey to express your unique ideas!\n\nAfter a journey filled with fun, stress, and immense learning, I'm proud to present this final photorealistic piece to you all. I hope you enjoy this vibrant departure from my usual style as much as I enjoyed creating it!\n\n_________\n\n🔸 Medium : Faber Castell Polychromos color pencils\n\n🔸 Paper : Bustro A5 sketchpad\n\n🔸 Time : 20+ hrs",
+      "proposedDescription": "Hello everyone! I'm excited to unveil my first artwork of 2024, and this time, it's bursting with color! You're familiar with my monochrome sketches and a few illustrations, but diving into the world of colored artwork has been a thrilling and challenging journey for me. It's something I've been eager to explore for a very long time and here's my first attempt in trying out the prisma color pencils.\n\nTransitioning from a monochrome medium, where layering shades, blending, and detailing have their unique methods, was initially overwhelming. Embarking on this project, I faced both the excitement of challenge and the thrills of a creative roller-coaster. Exploring different art mediums taught me a big lesson: it's not the tools, but your vision and skills that truly bring art to life. Each medium is an exciting journey to express your unique ideas!\n\nAfter a journey filled with fun, stress, and immense learning, I'm proud to present this final photorealistic piece to you all. I hope you enjoy this vibrant departure from my usual style as much as I enjoyed creating it!\n\n🔸 Medium : Faber Castell Polychromos color pencils\n\n🔸 Paper : Bustro A5 sketchpad\n\n🔸 Time : 20+ hrs",
+      "notes": [
+        "Keep the creative transition from monochrome to colour, paper and 20+ hours. Brand statements conflict, so no pencil brand is changed in this draft."
+      ],
+      "questions": [
+        "The narrative says prisma color pencils, while the materials list says Faber Castell Polychromos. Which brand(s) were used?"
+      ],
+      "suggestedFieldChanges": [
+        "The title/narrative say hyper-realistic/photorealistic, while Style is Realism. Confirm your preferred style rather than changing it automatically."
+      ]
+    },
+    {
+      "number": 13,
+      "id": "L3kE0eX8fLhZ5FHDYJbZ",
+      "title": "Kid Goku",
+      "year": 2020,
+      "beforeHash": "d4f2f6531aa054b18de6e66c2e6a631c86bdd09095c2b9e63f813a7406307600",
+      "action": "Conservative cleanup",
+      "requiresClarification": false,
+      "currentDescription": "Here's my first attempt into Digital Art, made specifically for the TFAC Art Challenge themed 'Anime' which I made a year back.\n\nExploring a new medium had never been so much fun and intriguing, and this is what it led into creation.\n\nThere couldn't be anything better that I could have made other than Goku when it's anime, for the all-time fan I've been.\n\n________\n\n🔹 Medium : Digital Art\n\n🔹 Tools : Adobe Photoshop\n\n🔹 Time taken : 20 hrs\n\n🔹 Reference : Salvador\n\n🔹 No digital pen/tablet, solely made using mouse",
+      "proposedDescription": "Here's my first attempt into Digital Art, made specifically for the TFAC Art Challenge themed 'Anime' which I made a year back.\n\nExploring a new medium had never been so much fun and intriguing, and this is what it led into creation.\n\nThere couldn't be anything better that I could have made other than Goku when it's anime, for the all-time fan I've been.\n\n🔹 Tools : Adobe Photoshop\n\n🔹 Time taken : 20 hrs\n\n🔹 Reference : Salvador\n\n🔹 No digital pen/tablet, solely made using mouse",
+      "notes": [
+        "Remove only the generic Digital Art label. Photoshop, mouse-only technique, time and reference are unique details and remain."
+      ],
+      "questions": [],
+      "suggestedFieldChanges": [
+        "Kid Goku fits Anime & Manga; Digital is already captured as the medium."
+      ]
+    },
+    {
+      "number": 14,
+      "id": "LOWBu43m82zskqMr5XgB",
+      "title": "Priyal Gor - Portrait",
+      "year": 2018,
+      "beforeHash": "331aa5a4dcf42d786361eb179ba162b23b11b80cb09615288b64f6f0583acbf7",
+      "action": "Keep",
+      "requiresClarification": false,
+      "currentDescription": "Art to me has always been about making something that I love and enjoy the whole process of creating it. It's all about the expression of an emotion.",
+      "proposedDescription": "Art to me has always been about making something that I love and enjoy the whole process of creating it. It's all about the expression of an emotion.",
+      "notes": [
+        "Keep as a distinct 2018 / A3 artwork. Do not merge with the 2020 / A5 Priyal Gor portrait or the 2024 saree portrait. The artist statement can later gain a work-specific sentence if you want."
+      ],
+      "questions": [],
+      "suggestedFieldChanges": []
+    },
+    {
+      "number": 15,
+      "id": "MNpRs8Etx8va4MCefK24",
+      "title": "The Witcher",
+      "year": 2020,
+      "beforeHash": "5d64fe4fc675b81a5955fd2bc8ed0df6fd44e0875325d9d0d8b1ae141fee3b35",
+      "action": "Conservative cleanup",
+      "requiresClarification": false,
+      "currentDescription": "'The Witcher' - Hyper-Realistic Charcoal Art\n\n_______\n\nDetermination, excitement, confusion, backache & sleepless nights lead to the creation of this amazing artwork!\n\nThis is my last artwork from my 4 years at TFAC! I'll surely miss working on an artwork at this scale with so many talented people at a place, bunking almost all the classes with days and nights of work to finish these artwork and setting up these at early sleepless mornings for open exhibition.\n\nCouldn't be thankful enough to @thefineartsclubvit for letting me work with all the amazing artists throughout the years and making me confident enough in working and creating amongst the most challenging & hyper-realistic artworks possible.\n\n____\n\n▪️ Medium : Charcoal on Wooden Plank\n\n▪️ Dimension : 6ft x 4ft\n\n▪️ Time taken : 7 days\n\n▪️ Collaboration Artwork with : @thefineartsclubvit\n\n▪️ Artwork from : Feb, 2020\n\n______",
+      "proposedDescription": "Determination, excitement, confusion, backache & sleepless nights lead to the creation of this amazing artwork!\n\nThis is my last artwork from my 4 years at TFAC! I'll surely miss working on an artwork at this scale with so many talented people at a place, bunking almost all the classes with days and nights of work to finish these artwork and setting up these at early sleepless mornings for open exhibition.\n\nCouldn't be thankful enough to @thefineartsclubvit for letting me work with all the amazing artists throughout the years and making me confident enough in working and creating amongst the most challenging & hyper-realistic artworks possible.\n\nSurface: Wooden plank.\n\n▪️ Time taken : 7 days\n\n▪️ Collaboration Artwork with : @thefineartsclubvit\n\n▪️ Artwork from : Feb, 2020",
+      "notes": [
+        "Remove title/style/material heading and repeated dimensions. Keep the wooden surface, seven days, TFAC collaboration and February 2020 detail."
+      ],
+      "questions": [],
+      "suggestedFieldChanges": [
+        "Consider Film & Book Characters instead of Portraits; medium/style already describe the technique."
+      ]
+    },
+    {
+      "number": 16,
+      "id": "OlyouozSInTeI1X4N7MN",
+      "title": "Shreya Ghoshal",
+      "year": 2020,
+      "beforeHash": "92ecbdfdc4b34a1104e11817d3f1d0085c8882a3c237b4df17cda97a08024937",
+      "action": "Conservative cleanup",
+      "requiresClarification": false,
+      "currentDescription": "Dreams Come True!\n\n_______\n\n14 February, 2020\n\nAnother beautiful memory written to the pages of my life 💖\n\nFrom listening to her songs in loop every single time, to watching her mesmerizing and magical live performance, and presenting her portrait standing so close to one of the legends of Indian music, Shreya Ghoshal, I have lived my DREAM.\n\nIt's more than a blessing 😇\n\n@shreyaghoshal ❤️\n\nCouldn't be thankful enough to @thefineartsclubvit for making this possible ❤️",
+      "proposedDescription": "Dreams Come True!\n\n14 February, 2020\n\nAnother beautiful memory written to the pages of my life 💖\n\nFrom listening to her songs in loop every single time, to watching her mesmerizing and magical live performance, and presenting her portrait standing so close to one of the legends of Indian music, Shreya Ghoshal, I have lived my DREAM.\n\nIt's more than a blessing 😇\n\n@shreyaghoshal ❤️\n\nCouldn't be thankful enough to @thefineartsclubvit for making this possible ❤️",
+      "notes": [
+        "Remove divider lines only. Keep the 14 February 2020 presentation memory and TFAC credit. This is an event date, not automatically a sketch date."
+      ],
+      "questions": [],
+      "suggestedFieldChanges": []
+    },
+    {
+      "number": 17,
+      "id": "PGLW1HmpIllaSV9brPvh",
+      "title": "Black Spider-Man",
+      "year": 2018,
+      "beforeHash": "0a602e6475c06ad24483f281f924c3f06f2bd4852f3a0eb6c195ae8b21912c8b",
+      "action": "Conservative cleanup",
+      "requiresClarification": true,
+      "currentDescription": "'No one can win every battle,\n\nBut no man should fall without a Struggle!' - Peter Parker 🕷️\n\n______\n\nPresenting the Black Spider-Man Negative Art 🕸️🎞️\n\n______\n\n▪️ Medium : Graphite\n\n▪️ Dimension : 21 x 29 cm",
+      "proposedDescription": "'No one can win every battle,\n\nBut no man should fall without a Struggle!' - Peter Parker 🕷️\n\n▪️ Dimension : 21 x 29 cm",
+      "notes": [
+        "Remove the repeated medium/title/technique line; preserve the credited opening quote and retain the size line until the dimensions are confirmed."
+      ],
+      "questions": [
+        "Size says A4; description says 21 × 29 cm. Are those approximate dimensions, or should the exact dimensions be retained in Size?"
+      ],
+      "suggestedFieldChanges": [
+        "Move Other to Comic & Superhero Art."
+      ]
+    },
+    {
+      "number": 18,
+      "id": "Pv1rJXeaiFWTIcqzRd5B",
+      "title": "Armour",
+      "year": 2020,
+      "beforeHash": "9cf2a989d242b8ebfb4b75e58e9947eeb550df37db1961b08e7f062ccbc486d2",
+      "action": "Optional enrichment / merge caption",
+      "requiresClarification": false,
+      "currentDescription": "Creation from Inktober 2020",
+      "proposedDescription": "An Inktober 2020 illustration of Batman's armour.",
+      "notes": [
+        "Optional enrichment: the current description only says Creation from Inktober 2020. The draft names the visible subject without inventing process facts."
+      ],
+      "questions": [],
+      "suggestedFieldChanges": [
+        "Move Other to Comic & Superhero Art."
+      ]
+    },
+    {
+      "number": 19,
+      "id": "Qx4iP5cARNUCfmMASxEp",
+      "title": "Priyal Gor - Portrait",
+      "year": 2020,
+      "beforeHash": "ceefe3549537abf5e9eebd16adc26ca73992b2ec80a3d6b4db9eda1c87604439",
+      "action": "Optional enrichment / merge caption",
+      "requiresClarification": false,
+      "currentDescription": "Portrait work made using graphite on A5 size paper",
+      "proposedDescription": "A portrait study of Priyal Gor, exploring expression and subtle tonal detail.",
+      "notes": [
+        "Optional enrichment: the current sentence repeats only the medium and size. This short visual description avoids leaving it blank. Keep this 2020 / A5 work separate from the 2018 / A3 piece, as you confirmed."
+      ],
+      "questions": [],
+      "suggestedFieldChanges": []
+    },
+    {
+      "number": 20,
+      "id": "T6Fv8yjz9jod5bBOcLka",
+      "title": "The Boy Who Lived",
+      "year": 2021,
+      "beforeHash": "54220903d456e0495b5880ffe91848e1149d56e9e21118453fdd4a54b9748ef2",
+      "action": "Conservative cleanup",
+      "requiresClarification": true,
+      "currentDescription": "'The boy who lived' - Negative Art\n\nDaniel Radcliffe, aka Harry Potter\n\n_______\n\nAs I have always been fascinated by the amazing Harry Potter books by J.K. Rowling and its movies, in fact I still am. I am sure like me, many of you must have tried grabbing a stick and trying out the 'Expelliarmus' spell or make stuffs fly with 'Wingardium Leviosa'. Being such a big fanboy of the Harry Potter series, I had to make this artwork.\n\nAnd I absolutely love the invert art technique and the kind of outcome this brings. Hope you all like it as well 😊\n\n_______\n\n▪️ Medium : Graphite\n\n▪️ Technique : Negative/Invert Art\n\n▪️ Paper : Brustro Sketchpad\n\n▪️ Size : 21 x 13.5 cm\n\n_______",
+      "proposedDescription": "Daniel Radcliffe, aka Harry Potter\n\nAs I have always been fascinated by the amazing Harry Potter books by J.K. Rowling and its movies, in fact I still am. I am sure like me, many of you must have tried grabbing a stick and trying out the 'Expelliarmus' spell or make stuffs fly with 'Wingardium Leviosa'. Being such a big fanboy of the Harry Potter series, I had to make this artwork.\n\nAnd I absolutely love the invert art technique and the kind of outcome this brings. Hope you all like it as well 😊\n\n▪️ Paper : Brustro Sketchpad\n\n▪️ Size : 21 x 13.5 cm",
+      "notes": [
+        "Remove the repeated title/material/technique labels. Retain the Harry Potter inspiration, Daniel Radcliffe identification, paper and numeric size pending clarification."
+      ],
+      "questions": [
+        "Size says A5; description says 21 × 13.5 cm. Confirm the actual drawing/paper size before consolidating."
+      ],
+      "suggestedFieldChanges": []
+    },
+    {
+      "number": 21,
+      "id": "UVdy19mQL2S8Nd6RSNCf",
+      "title": "Discover | Inktober'24",
+      "year": 2024,
+      "beforeHash": "c176a71cd0cd313c1ac6932de98cbaf6bdf35298f1f13868685443e66b103525",
+      "action": "Keep",
+      "requiresClarification": false,
+      "currentDescription": "Beneath the vines and stone, secrets of the past await. 🌿🏛️\n\nInktober'24 | Day 2 - Discover",
+      "proposedDescription": "Beneath the vines and stone, secrets of the past await. 🌿🏛️\n\nInktober'24 | Day 2 - Discover",
+      "notes": [
+        "Keep the poetic description and Inktober 2024 / Day 2 / Discover context. No extra facts are invented."
+      ],
+      "questions": [],
+      "suggestedFieldChanges": []
+    },
+    {
+      "number": 22,
+      "id": "UagrMnpJLuiCwvKqWEAY",
+      "title": "Sonu Nigam - Portrait",
+      "year": 2019,
+      "beforeHash": "aac76a5c93e9927ef74bef38c559314b611f95805cc004c27a0b53b3b31e647a",
+      "action": "Conservative cleanup",
+      "requiresClarification": false,
+      "currentDescription": "'Speechless' and 'Expressionless' when I think of this dream come true moment ❤️\n\n______\n\n14 Feb, 2019\n\nI lived My Dream of meeting and presenting my portrait sketch to the Legendary singer, Sonu Nigam. @sonunigamofficial\n\nThe person whose songs I've grown up listening to and always idolized was standing this close to me and I presented this sketch to him. It's still something that I can't believe in my senses.\n\nThis moment for me was for sure 'The best moment' of my life.\n\nAlways indebted to @thefineartsclubvit and @vellore_vit for making this happen ❤️",
+      "proposedDescription": "'Speechless' and 'Expressionless' when I think of this dream come true moment ❤️\n\n14 Feb, 2019\n\nI lived My Dream of meeting and presenting my portrait sketch to the Legendary singer, Sonu Nigam. @sonunigamofficial\n\nThe person whose songs I've grown up listening to and always idolized was standing this close to me and I presented this sketch to him. It's still something that I can't believe in my senses.\n\nThis moment for me was for sure 'The best moment' of my life.\n\nAlways indebted to @thefineartsclubvit and @vellore_vit for making this happen ❤️",
+      "notes": [
+        "Remove divider lines only. Retain the 14 February 2019 presentation event and TFAC/VIT thanks; merge the repeated narrative only if the two posts are approved for merging."
+      ],
+      "questions": [],
+      "suggestedFieldChanges": []
+    },
+    {
+      "number": 23,
+      "id": "UcwVTaiBTlfnmKfGEHWa",
+      "title": "Moon - The Therapy",
+      "year": 2024,
+      "beforeHash": "12981f36aa26b5f7c8d53ae77aab8e37fcdd287b7919448f0e948919c71a2555",
+      "action": "Conservative cleanup",
+      "requiresClarification": false,
+      "currentDescription": "The moon for me has always been more than just a celestial body. It's something that I look up to on all the bad days, on all good ones and basically on all days thinking of all the good things in life to be grateful for. And on the days when the moon is not visible, there's always a feeling of missing. But not so much anymore, I have my new artwork now that I can always look at 😅\n\nThis piece is dedicated to all the moon lovers out there who just feel peaceful staring at the moon 🌒🤍\n\nHope you like the artwork!\n\n_________\n\n🔸 Medium : Charcoal\n\n🔸 Paper : Brustro A5 sketch pad @brustro_official\n\n🔸 Time : A swift 3 hours",
+      "proposedDescription": "The moon for me has always been more than just a celestial body. It's something that I look up to on all the bad days, on all good ones and basically on all days thinking of all the good things in life to be grateful for. And on the days when the moon is not visible, there's always a feeling of missing. But not so much anymore, I have my new artwork now that I can always look at 😅\n\nThis piece is dedicated to all the moon lovers out there who just feel peaceful staring at the moon 🌒🤍\n\nHope you like the artwork!\n\n🔸 Paper : Brustro A5 sketch pad @brustro_official\n\n🔸 Time : A swift 3 hours",
+      "notes": [
+        "Remove the generic Charcoal line while preserving the personal connection, branded paper and three-hour working time."
+      ],
+      "questions": [],
+      "suggestedFieldChanges": []
+    },
+    {
+      "number": 24,
+      "id": "Vd4GLhTf1yO39lA5QDpC",
+      "title": "Sonu Nigam",
+      "year": 2019,
+      "beforeHash": "01feed09eb0e6b28dcc4259548f41e421eaf912aeda4b7460b762ca8f85a2e5b",
+      "action": "Conservative cleanup",
+      "requiresClarification": false,
+      "currentDescription": "'Speechless' and 'Expressionless' when I think of this dream come true moment ❤️\n\n______\n\n14 Feb, 2019\n\nI lived My Dream of meeting and presenting my portrait sketch to the Legendary singer, Sonu Nigam. @sonunigamofficial\n\nThe person whose songs I've grown up listening to and always idolized was standing this close to me and I presented this sketch to him. It's still something that I can't believe in my senses.\n\nThis moment for me was for sure 'The best moment' of my life.\n\nAlways indebted to @thefineartsclubvit and @vellore_vit for making this happen ❤️",
+      "proposedDescription": "'Speechless' and 'Expressionless' when I think of this dream come true moment ❤️\n\n14 Feb, 2019\n\nI lived My Dream of meeting and presenting my portrait sketch to the Legendary singer, Sonu Nigam. @sonunigamofficial\n\nThe person whose songs I've grown up listening to and always idolized was standing this close to me and I presented this sketch to him. It's still something that I can't believe in my senses.\n\nThis moment for me was for sure 'The best moment' of my life.\n\nAlways indebted to @thefineartsclubvit and @vellore_vit for making this happen ❤️",
+      "notes": [
+        "Remove divider lines only. Retain the 14 February 2019 presentation event and TFAC/VIT thanks; merge the repeated narrative only if the two posts are approved for merging."
+      ],
+      "questions": [],
+      "suggestedFieldChanges": []
+    },
+    {
+      "number": 25,
+      "id": "Vu4P7QlR2tHXMrxp5M53",
+      "title": "Scarce",
+      "year": 2018,
+      "beforeHash": "c3a625e8f9da5890e1e468404d08bb6dfb7ae71ea0d41e12ffb3179fb835ee51",
+      "action": "Conservative cleanup",
+      "requiresClarification": false,
+      "currentDescription": "'Scarce' - Hyper-Realistic Charcoal Art made in collaboration with TFAC\n\n______\n\nThis artwork is amongst my most favorite from all the artworks I've made at TFAC.\n\nLearning about contrast, shading, details, working in restricted time, and putting up this artwork in less than 8 days, it was all an amazing experience ✨\n\nKudos to the team who worked along with me on this artwork 👏❤️\n\n______\n\n▪️ Medium : Charcoal on Wooden Plank\n\n▪️ Dimension : 6ft x 4ft\n\n▪️ Original Art by : @arinze\n\n▪️ Collaboration Artwork with : @thefineartsclubvit\n\n▪️ Artwork from : Oct, 2018\n\n______",
+      "proposedDescription": "This artwork is amongst my most favorite from all the artworks I've made at TFAC.\n\nLearning about contrast, shading, details, working in restricted time, and putting up this artwork in less than 8 days, it was all an amazing experience ✨\n\nKudos to the team who worked along with me on this artwork 👏❤️\n\nSurface: Wooden plank.\n\n▪️ Original Art by : @arinze\n\n▪️ Collaboration Artwork with : @thefineartsclubvit\n\n▪️ Artwork from : Oct, 2018",
+      "notes": [
+        "Remove the repeated heading/material/dimensions; preserve the eight-day experience, @arinze source credit, TFAC collaboration and October 2018 detail."
+      ],
+      "questions": [],
+      "suggestedFieldChanges": []
+    },
+    {
+      "number": 26,
+      "id": "Y2OrBSazl2nZnP97CSCq",
+      "title": "Realistic Glass Cup",
+      "year": 2017,
+      "beforeHash": "657241582bc6361c9b69fab115bd6b03df2d6f5374575d1a5667567ce59fa388",
+      "action": "Optional enrichment / merge caption",
+      "requiresClarification": false,
+      "currentDescription": "Made these realistic glass cup using graphite in my early days of realism",
+      "proposedDescription": "An early realism study of a glass of water, exploring transparency and reflections.",
+      "notes": [
+        "Optional enrichment: retain the early-practice context and describe visible qualities, rather than repeating only Graphite. No unrecorded hours or materials are added."
+      ],
+      "questions": [],
+      "suggestedFieldChanges": []
+    },
+    {
+      "number": 27,
+      "id": "eQTvEG6XphSrEWGF2xnt",
+      "title": "Shrinkhala Khatiwada - Portrait",
+      "year": 2018,
+      "beforeHash": "a53326460171326d9f69cafe70f9da040bc7bad3f85d5ebe1b688a5dde158dbd",
+      "action": "Conservative cleanup",
+      "requiresClarification": true,
+      "currentDescription": "Shrinkhala Khatiwada - Miss Nepal 2018 @shrinkhala_\n\n______\n\nAn old artwork back from 2018. This isn't the best one I have made but surely the one I enjoyed working on.\n\n______\n\nMedium: Graphite\n\nPaper: Canson C'a grain 180gms\n\nSize: 21 cm x 29 cm\n\n______",
+      "proposedDescription": "Shrinkhala Khatiwada - Miss Nepal 2018 @shrinkhala_\n\nThis isn't the best one I have made but surely the one I enjoyed working on.\n\nPaper: Canson C'a grain 180gms\n\nSize: 21 cm x 29 cm",
+      "notes": [
+        "Remove the repeated medium/year sentence; retain the Miss Nepal 2018 context, social credit, Canson paper weight and personal reflection. Keep numeric size pending clarification."
+      ],
+      "questions": [
+        "Size says A4; description says 21 × 29 cm. Confirm whether that is approximate or exact."
+      ],
+      "suggestedFieldChanges": []
+    },
+    {
+      "number": 28,
+      "id": "iOCChaUEdzmrWF68yCfE",
+      "title": "Shreya Ghoshal - Portrait",
+      "year": 2020,
+      "beforeHash": "a300cf5a26f3525eb2da157ad5910ed1925f798bcfff3aad629bbf97fa2710dc",
+      "action": "Conservative cleanup",
+      "requiresClarification": false,
+      "currentDescription": "Dreams Come True!\n\n_______\n\n14 February, 2020\n\nAnother beautiful memory written to the pages of my life 💖\n\nFrom listening to her songs in loop every single time, to watching her mesmerizing and magical live performance, and presenting her portrait standing so close to one of the legends of Indian music, Shreya Ghoshal, I have lived my DREAM.\n\nIt's more than a blessing 😇\n\n@shreyaghoshal ❤️\n\nCouldn't be thankful enough to @thefineartsclubvit for making this possible ❤️",
+      "proposedDescription": "Dreams Come True!\n\n14 February, 2020\n\nAnother beautiful memory written to the pages of my life 💖\n\nFrom listening to her songs in loop every single time, to watching her mesmerizing and magical live performance, and presenting her portrait standing so close to one of the legends of Indian music, Shreya Ghoshal, I have lived my DREAM.\n\nIt's more than a blessing 😇\n\n@shreyaghoshal ❤️\n\nCouldn't be thankful enough to @thefineartsclubvit for making this possible ❤️",
+      "notes": [
+        "Remove divider lines only. Keep the 14 February 2020 presentation memory and TFAC credit. This is an event date, not automatically a sketch date."
+      ],
+      "questions": [],
+      "suggestedFieldChanges": []
+    },
+    {
+      "number": 29,
+      "id": "iz5JrBPv4UPRNlT2LUN8",
+      "title": "Stephen Hawkings",
+      "year": 2019,
+      "beforeHash": "5d59e8a59c73648321a7e03b3fbbdece12ba3855f1e4476cec1b54a2b57ab46c",
+      "action": "Optional enrichment / merge caption",
+      "requiresClarification": false,
+      "currentDescription": "Stephen Hawkings Charcoal work made in collaboration with TFAC in actual size.",
+      "proposedDescription": "A tribute to Stephen Hawking, created in collaboration with TFAC.",
+      "notes": [
+        "This short caption is mostly title/medium/scale repeated from fields. If merged, use the richer tribute/process description from post 1 instead."
+      ],
+      "questions": [],
+      "suggestedFieldChanges": [
+        "Correct title to Stephen Hawking; retain this presentation photograph as an additional image."
+      ]
+    },
+    {
+      "number": 30,
+      "id": "lPq107CQvKIDV4Gtjq0n",
+      "title": "The lady in saree",
+      "year": 2024,
+      "beforeHash": "df8f9a1329e343591bf1f43fff04355e65c6a5af813317a036b75c6970733d53",
+      "action": "Keep",
+      "requiresClarification": false,
+      "currentDescription": "Sketched this serene portrait as a way to unwind and reconnect with art and therapy amidst the chaos - my happy therapy 🤍\n\nIn frame @priyalgor2, you in saree is simply breathtaking, inspiring every stroke of my pencil 😍",
+      "proposedDescription": "Sketched this serene portrait as a way to unwind and reconnect with art and therapy amidst the chaos - my happy therapy 🤍\n\nIn frame @priyalgor2, you in saree is simply breathtaking, inspiring every stroke of my pencil 😍",
+      "notes": [
+        "Keep the personal reason for creating the portrait and the subject handle. It is a distinct 2024 work; do not merge it into another Priyal Gor portrait."
+      ],
+      "questions": [],
+      "suggestedFieldChanges": []
+    },
+    {
+      "number": 31,
+      "id": "rGVQMvioJor5M0AK0g3G",
+      "title": "Forever Love",
+      "year": 2020,
+      "beforeHash": "41dcd1b487b12b324658e474123b2abba52ce1be8d3e0b0fc4ce9f46dfd0881e",
+      "action": "Conservative cleanup",
+      "requiresClarification": true,
+      "currentDescription": "'Forever Love'\n\nTogether shall we live\n\nwalking hand in hand\n\nthrough the storm and wind\n\nand across all hurdles\n\nshall we pass, with a smile\n\nfalling in love every day\n\nas the petals fall.\n\n______\n\nChose this artwork specially to challenge myself to try something tougher and something I could relate to this time. And it surely has been amongst the toughest work I have done so far, specifically for the amount of details that I had to include in a small size paper.\n\nDespite the challenge and the time I spent on this, it has been equally satisfying and totally worth the effort.\n\n______\n\nMedium : Graphite (Mars Lumograph pencils)\n\nPaper : Bustro A5 sketchpad (by @creativehandsartmaterials)\n\nDimensions : 21 x 13.5 cm\n\nTime : 70+ hours\n\nReference : From @romiegraphy clicks\n\n______",
+      "proposedDescription": "Together shall we live\n\nwalking hand in hand\n\nthrough the storm and wind\n\nand across all hurdles\n\nshall we pass, with a smile\n\nfalling in love every day\n\nas the petals fall.\n\nChose this artwork specially to challenge myself to try something tougher and something I could relate to this time. And it surely has been amongst the toughest work I have done so far, specifically for the amount of details that I had to include in a small size paper.\n\nDespite the challenge and the time I spent on this, it has been equally satisfying and totally worth the effort.\n\nPencils: Mars Lumograph.\n\nPaper : Bustro A5 sketchpad (by @creativehandsartmaterials)\n\nDimensions : 21 x 13.5 cm\n\nTime : 70+ hours\n\nReference : From @romiegraphy clicks",
+      "notes": [
+        "Keep the pencil brand, paper, working time and narrative. Do not remove the numeric dimensions until the size discrepancy is resolved.",
+        "Preserve the full poem, 70+ hours, paper, reference photographer credit and reflection. Do not rewrite the poem."
+      ],
+      "questions": [
+        "Size says 14 × 21 cm; description says 21 × 13.5 cm. Which dimensions are correct?"
+      ],
+      "suggestedFieldChanges": []
+    },
+    {
+      "number": 32,
+      "id": "s8zWM6ELKkeOz9RQEWD2",
+      "title": "The Scarlett Witch",
+      "year": 2022,
+      "beforeHash": "2d61797a0951e0cbd84d06d4dfe071e1cbb5165b0cda1471bd2fdb9ec3cc8d2c",
+      "action": "Conservative cleanup",
+      "requiresClarification": false,
+      "currentDescription": "Wanda Maximoff / Scarlet Witch aka Elizabeth Olsen\n\n_________\n\nWorking on a piece of art using two different mediums or even art styles is something I wanted to try for a long time. After watching WandaVision, which shows a pretty nice transition of story and characters from B/W to color, I wanted to try my idea on this piece. So here it is, my first mix media work using traditional pencils and modern digital painting!\n\nEach of the halves had its own challenges, yet both were pretty fun to work on. I am pretty happy with the result, and will surely be trying more of mix media. What do you all think?\n\n_________\n\n🔹 In frame : Elizabeth Olsen\n\n🔹 Medium : Mix Media | Graphite and Digital Painting\n\n🔹 Left half : Mars Lumograph Graphite pencils\n\n🔹 Right half : Adobe Photoshop using mouse\n\n🔹 Time taken : 40 hrs\n\n_________",
+      "proposedDescription": "Wanda Maximoff / Scarlet Witch aka Elizabeth Olsen\n\nWorking on a piece of art using two different mediums or even art styles is something I wanted to try for a long time. After watching WandaVision, which shows a pretty nice transition of story and characters from B/W to color, I wanted to try my idea on this piece. So here it is, my first mix media work using traditional pencils and modern digital painting!\n\nEach of the halves had its own challenges, yet both were pretty fun to work on. I am pretty happy with the result, and will surely be trying more of mix media. What do you all think?\n\n🔹 Left half : Mars Lumograph Graphite pencils\n\n🔹 Right half : Adobe Photoshop using mouse\n\n🔹 Time taken : 40 hrs",
+      "notes": [
+        "Remove the repeated actor/footer medium labels. Retain the WandaVision inspiration, both half-specific tools, mouse technique and 40 hours."
+      ],
+      "questions": [],
+      "suggestedFieldChanges": [
+        "Correct title spelling to The Scarlet Witch; consider Comic & Superhero Art while retaining Graphite + Digital as media."
+      ]
+    },
+    {
+      "number": 33,
+      "id": "yrOEO3rlrqsDMHUpm37G",
+      "title": "Scarce",
+      "year": 2019,
+      "beforeHash": "297d8f55bcedc33d437596cc69dd54d2c5e48f2ac8a83eedde3dae83601bafb7",
+      "action": "Optional enrichment / merge caption",
+      "requiresClarification": true,
+      "currentDescription": "Scarce Charcoal work made in collaboration with TFAC in actual size.",
+      "proposedDescription": "Created in collaboration with TFAC.",
+      "notes": [
+        "If merged, inherit the richer Scarce description and all credits from post 25. Do not discard this presentation photograph."
+      ],
+      "questions": [
+        "Scarce has a 2018 post with October 2018 in its description, and a 2019 post. Confirm the artwork year before merging."
+      ],
+      "suggestedFieldChanges": []
+    }
+  ],
+  "missingStructuredFields": [
+    "Support / paper (brand, weight, wooden board)",
+    "Materials / tools (pencil brands, Photoshop, mouse-only workflow)",
+    "Working time",
+    "Credits / reference / collaboration",
+    "Series / challenge / day (Inktober, TFAC Art Challenge)",
+    "Event or presentation date, separate from sketch date"
+  ],
+  "rules": [
+    "Preserve all unique facts and all source/collaboration/inspiration credits.",
+    "Retain paper, tools, working time and series details in the description until optional fields are approved and implemented.",
+    "Never move a meeting/presentation date into Sketch date without confirmation.",
+    "Merging preserves every image/original Storage object; title similarity alone is insufficient.",
+    "Keep the featured flag if either source is featured, and preserve the current Home photo using the separate featured image selection.",
+    "Future application must re-read records and detect edits against beforeHash rather than overwriting later changes."
+  ]
+}

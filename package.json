@@ -54,7 +54,17 @@
     "deploy": "gh-pages -d build",
     "build": "react-scripts build",
     "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "eject": "react-scripts eject",
+    "typecheck": "tsc --noEmit",
+    "test:ci": "react-scripts test --watchAll=false --runInBand",
+    "test:e2e": "playwright test",
+    "optimize:static": "node scripts/optimize-static.cjs",
+    "migrate:artworks": "node scripts/migrate-artworks.cjs",
+    "test:migration": "node --test scripts/tests/artwork-migration.test.cjs",
+    "test:artwork-ui": "node scripts/verify-artwork-ui.cjs",
+    "update:artworks": "node scripts/update-artwork-content.cjs",
+    "test:content-update": "node --test scripts/tests/approved-content.test.cjs",
+    "verify:approved-content": "node scripts/verify-approved-content.cjs"
   },
   "eslintConfig": {
     "extends": [
@@ -75,7 +85,9 @@
     ]
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@types/react-responsive-masonry": "^2.1.2",
-    "@types/react-slick": "^0.23.12"
+    "@types/react-slick": "^0.23.12",
+    "sharp": "^0.35.6"
   }
 }

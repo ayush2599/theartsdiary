@@ -1,0 +1,52 @@
+{
+  "branch": "feature/gallery-performance-urban-sketches",
+  "baseCommit": "8022858b2719df42671f775d4dd8fc2b3da14ac9",
+  "unit": {
+    "suites": 9,
+    "passed": 34,
+    "failed": 0
+  },
+  "browser": {
+    "status": "passed",
+    "passed": 8,
+    "failed": 0
+  },
+  "images": {
+    "checked": 34,
+    "failures": [],
+    "ended": true
+  },
+  "publicImages": [
+    {
+      "route": "/",
+      "checked": 24
+    },
+    {
+      "route": "/orders",
+      "checked": 24
+    },
+    {
+      "route": "/about",
+      "checked": 4
+    },
+    {
+      "route": "/contact",
+      "checked": 4
+    }
+  ],
+  "comparison": {
+    "baselineMainGzipBytes": 637897,
+    "updatedMainGzipBytes": 327001,
+    "heroOriginalBytes": 1676978,
+    "heroDesktopBytes": 103306,
+    "heroMobileBytes": 43116,
+    "baselineArtworkCount": 34,
+    "baselineImages": {
+      "total": 34,
+      "loaded": 34,
+      "failures": []
+    },
+    "baselineExternalStylesheets": 4,
+    "updatedExternalStylesheets": 0
+  }
+}

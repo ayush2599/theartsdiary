@@ -19,7 +19,7 @@ const NavBar: FC<NavBarProps> = () => {
   
   return (
     <Navbar expand="lg" fixed="top" expanded={!isNavCollapsed}>
-      <Navbar.Brand href="#home" className="d-flex align-contents-center">
+      <Navbar.Brand as={Link} to="/" className="d-flex align-contents-center">
         <div className="logo">
           <img
                   alt=""
@@ -38,22 +38,22 @@ const NavBar: FC<NavBarProps> = () => {
       <Navbar.Collapse id="basic-navbar-nav" >
         <Nav className="ml-auto">
           
-            <Link to="/" className='nav-link' role='button' onClick={handleNavCollapse}>HOME</Link>
+            <Link to="/" className='nav-link' onClick={handleNavCollapse}>HOME</Link>
           
           
-            <Link to="/works" className='nav-link' role='button' onClick={handleNavCollapse}>WORKS</Link>
+            <Link to="/works" className='nav-link' onClick={handleNavCollapse}>WORKS</Link>
           
           
-            <Link to="/orders" className='nav-link' role='button' onClick={handleNavCollapse}>ORDERS</Link>
+            <Link to="/orders" className='nav-link' onClick={handleNavCollapse}>ORDERS</Link>
           
           
-            {/* <Link to="/blogs" className='nav-link' role='button' onClick={handleNavCollapse}>BLOGS</Link> */}
+            {/* <Link to="/blogs" className='nav-link' onClick={handleNavCollapse}>BLOGS</Link> */}
           
           
-            <Link to="/about" className='nav-link' role='button' onClick={handleNavCollapse}>ABOUT</Link>
+            <Link to="/about" className='nav-link' onClick={handleNavCollapse}>ABOUT</Link>
           
           
-            <Link to="/contact" className='nav-link' role='button' onClick={handleNavCollapse}>CONTACT</Link>
+            <Link to="/contact" className='nav-link' onClick={handleNavCollapse}>CONTACT</Link>
           
         </Nav>
       </Navbar.Collapse>

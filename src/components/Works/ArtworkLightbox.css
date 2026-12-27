@@ -1,0 +1,196 @@
+dialog.artwork-lightbox {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background: var(--background-color);
+  color: var(--text-color);
+}
+dialog.artwork-lightbox[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.artwork-lightbox::backdrop {
+  background: rgba(0, 0, 0, 0.85);
+}
+.artwork-lightbox-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 20px;
+  border-bottom: 1px solid #8884;
+}
+.artwork-lightbox-title {
+  min-width: 0;
+}
+.artwork-lightbox-title h2 {
+  margin: 0;
+  font-size: clamp(1rem, 1.6vw, 1.25rem);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.artwork-lightbox-title p {
+  margin: 5px 0 0;
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+.artwork-lightbox-actions,
+.artwork-lightbox-zoom-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.artwork-lightbox-actions {
+  flex-shrink: 0;
+}
+.artwork-lightbox button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid #8887;
+  border-radius: 0 8px 0 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+.artwork-lightbox button:hover:not(:disabled) {
+  background: var(--text-color);
+  color: var(--background-color);
+}
+.artwork-lightbox button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.artwork-lightbox button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.artwork-zoom-canvas {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: none;
+  overscroll-behavior: contain;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.artwork-zoom-canvas.is-zoomed {
+  cursor: grab;
+}
+.artwork-zoom-canvas.is-dragging {
+  cursor: grabbing;
+}
+.artwork-lightbox .artwork-zoom-image {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  object-fit: contain;
+  transform-origin: center;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.artwork-lightbox-feedback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 0;
+  pointer-events: none;
+}
+.artwork-lightbox-feedback button {
+  pointer-events: auto;
+}
+.artwork-lightbox-footer {
+  padding: 10px 16px 12px;
+  border-top: 1px solid #8884;
+}
+.artwork-lightbox-footer p {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 0.72rem;
+  opacity: 0.65;
+}
+.artwork-lightbox-zoom-controls output {
+  min-width: 58px;
+  text-align: center;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.artwork-lightbox .artwork-lightbox-fit {
+  font-size: 0.8rem;
+}
+.artwork-viewer-stage {
+  position: relative;
+}
+.artwork-viewer-open {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+.artwork-viewer-expand {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #8885;
+  border-radius: 0 6px 0 6px;
+  background: var(--background-color);
+  color: var(--text-color);
+  font-size: 1.25rem;
+  opacity: 0.85;
+}
+.artwork-viewer-open:hover .artwork-viewer-expand {
+  opacity: 1;
+}
+@media (max-width: 600px) {
+  .artwork-lightbox-header {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+  .artwork-lightbox-actions {
+    gap: 5px;
+  }
+  .artwork-lightbox button {
+    min-width: 40px;
+  }
+  .artwork-lightbox-footer {
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+}
+
+.artwork-viewer-stage:has(.art-image-error) .artwork-viewer-open {
+  display: none;
+}
+.artwork-viewer-open:focus-visible {
+  outline-offset: -4px !important;
+}

@@ -33,7 +33,7 @@ const NewFaq: FC<NewFaqProps> = () => {
         const faqDocSnap = await getDoc(faqDocRef);
         if (faqDocSnap.exists()) {
           const faqData = faqDocSnap.data();
-          setFormData({ ...formData, ...faqData });
+          setFormData(previous=>({ ...previous, ...faqData }));
         } else {
           console.error(`FAQ with ID ${id} not found.`);
         }
