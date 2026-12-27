@@ -1,0 +1,14 @@
+[
+  {
+    "theme": "light",
+    "textContrast": 8.325721035745385,
+    "buttonNormalContrast": 12.63465434445799,
+    "buttonHoverContrast": 12.63465434445799
+  },
+  {
+    "theme": "dark",
+    "textContrast": 10.26367994865691,
+    "buttonNormalContrast": 17.756264715186326,
+    "buttonHoverContrast": 17.756264715186326
+  }
+]

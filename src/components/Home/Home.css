@@ -509,3 +509,6 @@
     margin-bottom: 10px; /* Space before the image */
   }
 }
+
+/* Keep animated workshop images inside their section on narrow screens. */
+.Home .workshops{overflow:hidden}

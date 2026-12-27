@@ -1,5 +1,5 @@
 import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
+import { getAnalytics, isSupported } from "firebase/analytics";
 import { getFirestore } from "firebase/firestore";
 import { getStorage } from 'firebase/storage';
 import { getAuth } from 'firebase/auth';
@@ -16,7 +16,7 @@ const firebaseConfig = {
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
+void isSupported().then(supported=>{if(supported)getAnalytics(app);}).catch(()=>{});
 const auth = getAuth(app);
 export const db = getFirestore(app);
 export const storage = getStorage(app);

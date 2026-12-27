@@ -1,0 +1,19 @@
+.art-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  background: var(--light-background-color);
+
+  opacity: 1;
+}
+.art-image.is-loaded {
+  opacity: 1;
+}
+.art-image-error {
+  min-height: 160px;
+  display: grid;
+  place-content: center;
+  padding: 20px;
+  background: var(--light-background-color);
+  color: var(--text-color);
+}

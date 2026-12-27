@@ -1,0 +1,15 @@
+const fs=require('fs'),path=require('path'),zlib=require('zlib');const {chromium}=require('playwright');
+const root=path.join(__dirname,'..'),baseline=path.join(process.env.TEMP,'theartsdiary-baseline');
+const main=dir=>{const name=fs.readdirSync(path.join(dir,'static/js')).find(n=>/^main\..*\.js$/.test(n));return zlib.gzipSync(fs.readFileSync(path.join(dir,'static/js',name))).length;};
+(async()=>{fs.mkdirSync(path.join(root,'docs/screenshots'),{recursive:true});const browser=await chromium.launch({headless:true});const page=await browser.newPage({viewport:{width:1280,height:900}});const result={baselineMainGzipBytes:main(baseline),updatedMainGzipBytes:main(path.join(root,'build')),heroOriginalBytes:fs.statSync(path.join(root,'public/assets/header.webp')).size,heroDesktopBytes:fs.statSync(path.join(root,'public/assets/header-optimized.webp')).size,heroMobileBytes:fs.statSync(path.join(root,'public/assets/header-mobile.webp')).size};
+await page.goto('http://127.0.0.1:3100/works');await page.locator('.work-custom-card').first().waitFor({timeout:30000});
+result.baselineArtworkCount=await page.locator('.work-custom-card').count();
+result.baselineImages=await page.locator('.work-custom-card img').evaluateAll(async imgs=>{await Promise.all(imgs.map(img=>img.decode().catch(()=>{})));return {total:imgs.length,loaded:imgs.filter(i=>i.complete&&i.naturalWidth>0).length,failures:imgs.filter(i=>!i.naturalWidth).map(i=>i.alt)};});
+result.baselineExternalStylesheets=await page.locator('link[rel="stylesheet"][href^="https:"]').count();
+await page.screenshot({path:path.join(root,'docs/screenshots/baseline-works.png')});
+await page.goto('http://127.0.0.1:3100/');await page.locator('.Home').waitFor({timeout:30000});await page.screenshot({path:path.join(root,'docs/screenshots/baseline-home.png')});
+await page.goto('http://127.0.0.1:3101/works');await page.locator('.gallery-card').first().waitFor({timeout:30000});await page.locator('.gallery-card img').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode().catch(()=>{}))));result.updatedExternalStylesheets=await page.locator('link[rel="stylesheet"][href^="https:"]').count();await page.screenshot({path:path.join(root,'docs/screenshots/updated-works.png')});
+await page.locator('.gallery-card').first().click();await page.locator('.modal img').evaluate(img=>img.decode().catch(()=>{}));await page.screenshot({path:path.join(root,'docs/screenshots/updated-artwork-detail.png')});
+await page.goto('http://127.0.0.1:3101/');await page.locator('.header-image').evaluate(img=>img.decode());await page.waitForFunction(()=>getComputedStyle(document.querySelector('.header-title')).opacity==='1');await page.screenshot({path:path.join(root,'docs/screenshots/updated-home.png')});
+await browser.close();fs.writeFileSync(path.join(root,'docs/comparison.json'),JSON.stringify(result,null,2));console.log(result);
+})().catch(e=>{console.error(e);process.exitCode=1;});

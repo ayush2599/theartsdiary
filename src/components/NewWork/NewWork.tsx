@@ -1,8 +1,14 @@
+import Select from "react-select";
+import { taxonomy, inferArtworkTaxonomy, labelFor } from "../../lib/taxonomy";
+
+import { useArtworkEntry } from "../../hooks/useArtworkEntry";
+import { createPhotoSelection, PhotoSelection } from "../../lib/artworkImages";
+import ArtworkPhotos from "./ArtworkPhotos";
 import React, { FC, useState, useEffect } from "react";
-import { Form, Button, Container, Image } from "react-bootstrap";
-import { addDoc, collection, doc, getDoc, setDoc } from "firebase/firestore";
-import { db, storage } from "../../firebase";
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { Form, Button, Container } from "react-bootstrap";
+import { doc, getDoc } from "firebase/firestore";
+import { db } from "../../firebase";
+
 import { useNavigate, useParams } from "react-router-dom";
 import { myWorkFields } from "../../interface/myWorkFields";
 import "./NewWork.css";
@@ -12,13 +18,26 @@ interface NewWorkProps {}
 
 const NewWork: FC<NewWorkProps> = () => {
   const navigate = useNavigate();
+  const years = Array.from(
+    { length: new Date().getFullYear() - 1898 },
+    (_, index) => new Date().getFullYear() + 1 - index,
+  );
+  const { save, busy, progress } = useArtworkEntry();
+  const [loadError, setLoadError] = useState("");
+  const [fetching, setFetching] = useState(false);
   const { id } = useParams();
 
   const [formData, setFormData] = useState<myWorkFields>({
     title: "",
     description: "",
-    year: 0,
+    year: new Date().getFullYear(),
     category: "",
+    categoryKey: "",
+    mediums: [],
+    medium: "",
+    style: "unspecified",
+    format: "standard",
+    taxonomyVersion: 2,
     size: "",
     imageLink: "",
     thumbLink: "",
@@ -29,116 +48,77 @@ const NewWork: FC<NewWorkProps> = () => {
   const [showToast, setShowToast] = useState({
     show: false,
     message: "",
-    type: 'success' as 'success' | 'error'
+    type: "success" as "success" | "error",
   });
 
-  const [selectedImage, setSelectedImage] = useState<File | null>(null);
-  const [imagePreview, setImagePreview] = useState<string>("");
+  const [photoSelection, setPhotoSelection] = useState<PhotoSelection>({
+    photos: [],
+    coverImageId: "",
+    featuredImageId: "",
+  });
 
   const isEditing = !!id;
 
   useEffect(() => {
     if (isEditing && id) {
       const fetchWorkData = async () => {
+        setFetching(true);
         const workDocRef = doc(db, "myWorks", id);
         const workDocSnap = await getDoc(workDocRef);
         if (workDocSnap.exists()) {
           const workData = workDocSnap.data();
-          setFormData({ ...formData, ...workData });
-          setImagePreview(workData.imageLink || "");
+          setFormData((previous) => ({
+            ...previous,
+            ...workData,
+            ...inferArtworkTaxonomy(workData).fields,
+          }));
+          setPhotoSelection(createPhotoSelection(workData as myWorkFields));
         } else {
-          console.error(`Work with ID ${id} not found.`);
+          setLoadError(
+            "Entry not found. Return to admin and choose an existing entry.",
+          );
         }
       };
 
-      fetchWorkData();
+      fetchWorkData()
+        .catch(() =>
+          setLoadError(
+            "Could not load this entry. Please reload before editing.",
+          ),
+        )
+        .finally(() => setFetching(false));
     }
   }, [id, isEditing]);
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (files && files[0]) {
-      setSelectedImage(files[0]);
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setImagePreview(reader.result as string);
-      };
-      reader.readAsDataURL(files[0]);
-    }
-  };
-
-  const uploadImageToFirebase = async (image: File) => {
-    const storageRef = ref(storage, `images/${image.name}`);
-    try {
-      await uploadBytes(storageRef, image);
-      return await getDownloadURL(storageRef);
-    } catch (error) {
-      console.error("Error uploading image to Firebase:", error);
-      return null;
-    }
-  };
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >,
+  ) => {
     const { name, value } = e.target;
+    if (name === "categoryKey") {
+      setFormData({
+        ...formData,
+        categoryKey: value,
+        category: labelFor("categories", value),
+      });
+      return;
+    }
     setFormData({
       ...formData,
-      [name]: value,
+      [name]: name === "year" ? Number(value) : value,
     });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    let imageLink = formData.imageLink;
-
-    if (selectedImage) {
-      const uploadResult = await uploadImageToFirebase(selectedImage);
-      if (uploadResult) {
-        imageLink = uploadResult;
-      } else {
-        setShowToast({
-          show: true,
-          message: "Failed to upload image.",
-          type: "error",
-        });
-        return;
-      }
-    } else if (!isEditing) {
-      setShowToast({
-        show: true,
-        message: "Image is required for new entries.",
-        type: "error",
-      });
-      return;
-    }
-
-    const updatedFormData = { ...formData, imageLink };
+    if (busy || fetching || loadError) return;
     try {
-      if (isEditing && id) {
-        await setDoc(doc(db, "myWorks", id), updatedFormData, { merge: true });
-        setShowToast({
-          show: true,
-          message: "Work updated successfully.",
-          type: "success",
-        });
-      } else {
-        await addDoc(collection(db, "myWorks"), updatedFormData);
-        setShowToast({
-          show: true,
-          message: "New work added successfully.",
-          type: "success",
-        });
-      }
-
-      setTimeout(() => {
-        navigate("/admin");
-      }, 3000);
-    } catch (error) {
-      console.error("Error processing the form:", error);
-      setShowToast({
-        show: true,
-        message: "Error processing the form.",
-        type: "error",
-      });
+      const message = await save(formData, photoSelection, id);
+      setShowToast({ show: true, message, type: "success" });
+      setTimeout(() => navigate("/admin"), 1500);
+    } catch (error: any) {
+      setShowToast({ show: true, message: error.message, type: "error" });
     }
   };
 
@@ -146,125 +126,239 @@ const NewWork: FC<NewWorkProps> = () => {
     <div className="new-work">
       <Container>
         <h1>{isEditing ? "Edit Work" : "Add My Work"}</h1>
-        <Form onSubmit={handleSubmit}>
-          <Form.Group controlId="title">
-            <Form.Label>Title</Form.Label>
-            <Form.Control
-              type="text"
-              name="title"
-              value={formData.title}
-              onChange={handleChange}
-              required
-            />
-          </Form.Group>
-          <Form.Group controlId="description">
-            <Form.Label>Description</Form.Label>
-            <Form.Control
-              as="textarea"
-              rows={4}
-              name="description"
-              value={formData.description}
-              onChange={handleChange}
-              required
-            />
-          </Form.Group>
-          <Form.Group controlId="year">
-            <Form.Label>Year</Form.Label>
-            <Form.Control
-              type="number"
-              name="year"
-              value={formData.year}
-              onChange={handleChange}
-              required
-            />
-          </Form.Group>
-          <Form.Group controlId="category">
-            <Form.Label>Category</Form.Label>
-            <Form.Control
-              type="text"
-              name="category"
-              value={formData.category}
-              onChange={handleChange}
-              required
-            />
-          </Form.Group>
-          <Form.Group controlId="size">
-            <Form.Label>Size</Form.Label>
-            <Form.Control
-              type="text"
-              name="size"
-              value={formData.size}
-              onChange={handleChange}
-            />
-          </Form.Group>
-          <Form.Group controlId="image">
-            <Form.Label>Image Upload</Form.Label>
-            <Form.Control type="file" onChange={handleImageUpload} />
-            {imagePreview ? (
-              <Image
-                thumbnail
-                className="image-preview"
-                src={imagePreview}
-                alt="Preview"
+        {loadError && <p role="alert">{loadError}</p>}
+        <Form onSubmit={handleSubmit} aria-label="Artwork details">
+          <fieldset disabled={busy || fetching || !!loadError}>
+            <Form.Group controlId="title">
+              <Form.Label>Title</Form.Label>
+              <Form.Control
+                type="text"
+                name="title"
+                value={formData.title}
+                onChange={handleChange}
+                required
               />
-            ) : (
-              <p>No image selected</p>
-            )}
-          </Form.Group>
-          <Form.Group controlId="thumbLink">
-            <Form.Label>Thumbnail Link</Form.Label>
-            <Form.Control
-              type="text"
-              name="thumbLink"
-              value={formData.thumbLink}
-              onChange={handleChange}
-            />
-          </Form.Group>
-          <Form.Group controlId="instaPostLink">
-            <Form.Label>Instagram Post Link</Form.Label>
-            <Form.Control
-              type="text"
-              name="instaPostLink"
-              value={formData.instaPostLink}
-              onChange={handleChange}
-            />
-          </Form.Group>
-          <Form.Group>
-            <Form.Label>Is Featured?</Form.Label>
-            <div key={`inline-radio`} className="mb-3">
-              <Form.Check
-                inline
-                label="Yes"
-                name="isFeatured"
-                type="radio"
-                id={`inline-radio-1`}
-                value="true"
-                checked={formData.isFeatured === true}
-                onChange={() => setFormData({ ...formData, isFeatured: true })}
+            </Form.Group>
+            <Form.Group controlId="description">
+              <Form.Label>Description</Form.Label>
+              <Form.Control
+                as="textarea"
+                rows={4}
+                name="description"
+                value={formData.description}
+                onChange={handleChange}
+                required
               />
-              <Form.Check
-                inline
-                label="No"
-                name="isFeatured"
-                type="radio"
-                id={`inline-radio-2`}
-                value="false"
-                checked={formData.isFeatured === false}
-                onChange={() => setFormData({ ...formData, isFeatured: false })}
+            </Form.Group>
+            <Form.Group controlId="year">
+              <Form.Label>Year</Form.Label>
+              <Form.Select
+                name="year"
+                value={formData.year}
+                onChange={handleChange}
+                required
+              >
+                {!years.includes(Number(formData.year)) && (
+                  <option value={formData.year}>{formData.year}</option>
+                )}
+                {years.map((year) => (
+                  <option value={year} key={year}>
+                    {year}
+                  </option>
+                ))}
+              </Form.Select>
+            </Form.Group>
+            <Form.Group controlId="categoryKey">
+              <Form.Label>Category / Collection</Form.Label>
+              <Form.Select
+                name="categoryKey"
+                value={formData.categoryKey || ""}
+                onChange={handleChange}
+                required
+              >
+                <option value="" disabled>
+                  Choose a category
+                </option>
+                {taxonomy.categories.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.label}
+                  </option>
+                ))}
+              </Form.Select>
+              <Form.Text>
+                What the artwork depicts or the collection it belongs to.
+              </Form.Text>
+            </Form.Group>
+            <Form.Group controlId="size">
+              <Form.Label>Size</Form.Label>
+              <Form.Control
+                type="text"
+                name="size"
+                value={formData.size}
+                onChange={handleChange}
               />
+            </Form.Group>
+            <ArtworkPhotos
+              selection={photoSelection}
+              onChange={setPhotoSelection}
+              disabled={busy || fetching || !!loadError}
+            />
+            <Form.Group>
+              <Form.Label htmlFor="artwork-mediums">
+                Medium / Materials
+              </Form.Label>
+              <Select
+                isMulti
+                isDisabled={busy || fetching || !!loadError}
+                inputId="artwork-mediums"
+                className="artwork-medium-select"
+                classNamePrefix="artwork-select"
+                name="mediums"
+                options={taxonomy.mediums.map((option) => ({
+                  value: option.id,
+                  label: option.label,
+                }))}
+                value={taxonomy.mediums
+                  .filter((option) => formData.mediums?.includes(option.id))
+                  .map((option) => ({ value: option.id, label: option.label }))}
+                onChange={(values) =>
+                  setFormData({
+                    ...formData,
+                    mediums: values.map((value) => value.value),
+                  })
+                }
+                placeholder="Choose one or more media"
+              />
+              <Form.Text>
+                Select multiple materials for mixed work, such as Graphite +
+                Digital.
+              </Form.Text>
+            </Form.Group>
+            <Form.Group controlId="style">
+              <Form.Label>Style / Technique</Form.Label>
+              <Form.Select
+                name="style"
+                value={formData.style || "unspecified"}
+                onChange={handleChange}
+              >
+                {taxonomy.styles.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.label}
+                  </option>
+                ))}
+              </Form.Select>
+            </Form.Group>
+            <Form.Group controlId="format">
+              <Form.Label>Format</Form.Label>
+              <Form.Select
+                name="format"
+                value={formData.format || "unspecified"}
+                onChange={handleChange}
+              >
+                {taxonomy.formats.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.label}
+                  </option>
+                ))}
+              </Form.Select>
+            </Form.Group>
+            <Form.Group controlId="location">
+              <Form.Label>Location</Form.Label>
+              <Form.Control
+                name="location"
+                value={formData.location || ""}
+                onChange={handleChange}
+                placeholder="City, neighbourhood or landmark"
+              />
+            </Form.Group>
+            <Form.Group controlId="sketchDate">
+              <Form.Label>Sketch date</Form.Label>
+              <Form.Control
+                type="date"
+                name="sketchDate"
+                value={formData.sketchDate || ""}
+                onChange={handleChange}
+              />
+            </Form.Group>
+            <Form.Group controlId="story">
+              <Form.Label>The story behind the sketch</Form.Label>
+              <Form.Control
+                as="textarea"
+                name="story"
+                value={formData.story || ""}
+                onChange={handleChange}
+              />
+            </Form.Group>
+            <Form.Check
+              id="urban-featured"
+              label="Feature in the Home Urban Sketchbook"
+              checked={!!formData.isUrbanFeatured}
+              onChange={(e) =>
+                setFormData({ ...formData, isUrbanFeatured: e.target.checked })
+              }
+            />
+            <Form.Group controlId="instaPostLink">
+              <Form.Label>Instagram Post Link</Form.Label>
+              <Form.Control
+                type="text"
+                name="instaPostLink"
+                value={formData.instaPostLink}
+                onChange={handleChange}
+              />
+            </Form.Group>
+            <Form.Group>
+              <Form.Label>Is Featured?</Form.Label>
+              <div key={`inline-radio`} className="mb-3">
+                <Form.Check
+                  inline
+                  label="Yes"
+                  name="isFeatured"
+                  type="radio"
+                  id={`inline-radio-1`}
+                  value="true"
+                  checked={formData.isFeatured === true}
+                  onChange={() =>
+                    setFormData({ ...formData, isFeatured: true })
+                  }
+                />
+                <Form.Check
+                  inline
+                  label="No"
+                  name="isFeatured"
+                  type="radio"
+                  id={`inline-radio-2`}
+                  value="false"
+                  checked={formData.isFeatured === false}
+                  onChange={() =>
+                    setFormData({ ...formData, isFeatured: false })
+                  }
+                />
+              </div>
+            </Form.Group>
+            <div className="upload-status" role="status" aria-live="polite">
+              {busy && (
+                <>
+                  Uploading and saving… {progress}%
+                  <progress max="100" value={progress} />
+                </>
+              )}
             </div>
-          </Form.Group>
-          <Button variant="primary" type="submit">
-            {isEditing ? "Update" : "Submit"}
-          </Button>
+            <Button
+              variant="primary"
+              type="submit"
+              disabled={busy || fetching || !!loadError}
+            >
+              {isEditing ? "Update" : "Submit"}
+            </Button>
+          </fieldset>
         </Form>
         <CustomToast
-                show={showToast.show}
-                message={showToast.message}
-                onClose={() => setShowToast({ ...showToast, show: false })}
-                type={showToast.type}
-                delay={3000}
-            />
+          show={showToast.show}
+          message={showToast.message}
+          onClose={() => setShowToast({ ...showToast, show: false })}
+          type={showToast.type}
+          delay={3000}
+        />
       </Container>
     </div>
   );

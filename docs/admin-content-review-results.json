@@ -1,0 +1,41 @@
+{
+  "publicFilters": "Category, Medium and Year retained",
+  "adminColumns": [
+    "Preview",
+    "Title",
+    "Year",
+    "Category",
+    "Medium",
+    "Style",
+    "Format / Size",
+    "Images (cover/featured positions)",
+    "Featured destinations",
+    "Actions"
+  ],
+  "unitComponentTests": {
+    "passed": 72,
+    "failed": 0
+  },
+  "typescript": "passed",
+  "eslint": "passed",
+  "productionBuild": "passed",
+  "imageReview": {
+    "imagesLoaded": 33,
+    "failures": 0
+  },
+  "auditStatus": "Review only; no remote changes",
+  "descriptions": {
+    "keep": 5,
+    "cleanup": 23,
+    "optionalEnrichment": 5,
+    "clarifications": 7,
+    "mergeGroups": 5,
+    "possibleWorksAfterAllApprovedMerges": 28
+  },
+  "browserTable": {
+    "passed": true,
+    "darkTheme": "passed",
+    "mobileHorizontalContainment": "passed",
+    "consoleErrors": []
+  }
+}

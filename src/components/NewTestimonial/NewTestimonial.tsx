@@ -1,15 +1,10 @@
+import { useImageEntry } from "../../hooks/useImageEntry";
+import { validateImages } from "../../lib/artwork";
 import React, { FC, useState, useEffect } from "react";
 import { Form, Button, Container, Image } from "react-bootstrap";
-import {
-  addDoc,
-  collection,
-  doc,
-  getDoc,
-  setDoc,
-  Timestamp,
-} from "firebase/firestore";
-import { db, storage } from "../../firebase";
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { doc, getDoc } from "firebase/firestore";
+import { db } from "../../firebase";
+
 import { useNavigate, useParams } from "react-router-dom";
 import { testimonial } from "../../interface/testimonial";
 import CustomToast from "../CustomToast/CustomToast";
@@ -20,12 +15,17 @@ interface NewTestimonialProps {}
 
 const NewTestimonial: FC<NewTestimonialProps> = () => {
   const navigate = useNavigate();
+  const { save, busy, progress } = useImageEntry(
+    "testimonials",
+    "testimonialImages",
+  );
+  const [loadError, setLoadError] = useState("");
   const { id } = useParams();
 
   const [formData, setFormData] = useState<testimonialFields>({
     name: "",
     review: "",
-    reviewDate: (new Date()).toISOString(),
+    reviewDate: new Date().toISOString(),
     stars: 0,
     subHead: "",
     country: "",
@@ -54,21 +54,34 @@ const NewTestimonial: FC<NewTestimonialProps> = () => {
         if (testDocSnap.exists()) {
           const testData = testDocSnap.data() as testimonial;
           setFormData({
-            ...testData
-          }); 
+            ...testData,
+          });
           setImagePreview(testData.imageLink || "");
         } else {
-          console.error(`Testimonial with ID ${id} not found.`);
+          setLoadError(
+            "Entry not found. Return to admin and choose an existing entry.",
+          );
         }
       };
 
-      fetchTestData();
+      fetchTestData().catch(() =>
+        setLoadError(
+          "Could not load this entry. Please reload before editing.",
+        ),
+      );
     }
   }, [id, isEditing]);
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (files && files[0]) {
+      try {
+        validateImages([files[0]], 1);
+      } catch (error: any) {
+        setShowToast({ show: true, message: error.message, type: "error" });
+        e.target.value = "";
+        return;
+      }
       setSelectedImage(files[0]);
       const reader = new FileReader();
       reader.onloadend = () => {
@@ -78,19 +91,8 @@ const NewTestimonial: FC<NewTestimonialProps> = () => {
     }
   };
 
-  const uploadImageToFirebase = async (image: File) => {
-    const storageRef = ref(storage, `testimonialImages/${image.name}`);
-    try {
-      await uploadBytes(storageRef, image);
-      return await getDownloadURL(storageRef);
-    } catch (error) {
-      console.error("Error uploading image to Firebase:", error);
-      return null;
-    }
-  };
-
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
     const { name, value, type } = e.target;
     if (type === "checkbox") {
@@ -108,63 +110,14 @@ const NewTestimonial: FC<NewTestimonialProps> = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    let imageLink = formData.imageLink;
-
-    if (selectedImage) {
-      const uploadResult = await uploadImageToFirebase(selectedImage);
-      if (uploadResult) {
-        imageLink = uploadResult;
-      } else {
-        setShowToast({
-          show: true,
-          message: "Failed to upload image.",
-          type: "error",
-        });
-        return;
-      }
-    } else if (!isEditing && !imagePreview) {
-      setShowToast({
-        show: true,
-        message: "Image is required for new entries.",
-        type: "error",
-      });
-      return;
-    }
-
-    const updatedFormData = {
-      ...formData,
-      imageLink,
-      reviewDate: formData.reviewDate,
-    };
+    if (busy || loadError) return;
     try {
-      if (isEditing && id) {
-        await setDoc(doc(db, "testimonials", id), updatedFormData, {
-          merge: true,
-        });
-        setShowToast({
-          show: true,
-          message: "Testimonial updated successfully.",
-          type: "success",
-        });
-      } else {
-        await addDoc(collection(db, "testimonials"), updatedFormData);
-        setShowToast({
-          show: true,
-          message: "New testimonial added successfully.",
-          type: "success",
-        });
-      }
-
-      setTimeout(() => {
-        navigate("/admin");
-      }, 3000);
-    } catch (error) {
-      console.error("Error processing the form:", error);
-      setShowToast({
-        show: true,
-        message: "Error processing the form.",
-        type: "error",
-      });
+      const message = await save(formData, selectedImage, id);
+      setShowToast({ show: true, message, type: "success" });
+      setSelectedImage(null);
+      setTimeout(() => navigate("/admin"), 1500);
+    } catch (error: any) {
+      setShowToast({ show: true, message: error.message, type: "error" });
     }
   };
 
@@ -172,122 +125,141 @@ const NewTestimonial: FC<NewTestimonialProps> = () => {
     <div className="new-testimonial">
       <Container>
         <h1>{isEditing ? "Edit Testimonial" : "Add New Testimonial"}</h1>
+        {loadError && <p role="alert">{loadError}</p>}
         <Form onSubmit={handleSubmit}>
-          <Form.Group controlId="name">
-            <Form.Label>Name</Form.Label>
-            <Form.Control
-              type="text"
-              name="name"
-              value={formData.name}
-              onChange={handleChange}
-              required
-            />
-          </Form.Group>
-          <Form.Group controlId="review">
-            <Form.Label>Review</Form.Label>
-            <Form.Control
-              as="textarea"
-              rows={4}
-              name="review"
-              value={formData.review}
-              onChange={handleChange}
-              required
-            />
-          </Form.Group>
-          <Form.Group controlId="reviewDate">
-            <Form.Label>Review Date</Form.Label>
-            <Form.Control
-              type="date"
-              name="reviewDate"
-              value={formData.reviewDate}
-              onChange={handleChange}
-              required
-            />
-          </Form.Group>
-          <Form.Group controlId="stars">
-            <Form.Label>Stars</Form.Label>
-            <Form.Control
-              type="number"
-              name="stars"
-              value={formData.stars}
-              min="1"
-              max="5"
-              onChange={handleChange}
-              required
-            />
-          </Form.Group>
-          <Form.Group controlId="subHead">
-            <Form.Label>SubHead</Form.Label>
-            <Form.Control
-              type="text"
-              name="subHead"
-              value={formData.subHead}
-              onChange={handleChange}
-            />
-          </Form.Group>
-          <Form.Group controlId="country">
-            <Form.Label>Country</Form.Label>
-            <Form.Control
-              type="text"
-              name="country"
-              value={formData.country}
-              onChange={handleChange}
-            />
-          </Form.Group>
-          <Form.Group controlId="city">
-            <Form.Label>City</Form.Label>
-            <Form.Control
-              type="text"
-              name="city"
-              value={formData.city}
-              onChange={handleChange}
-            />
-          </Form.Group>
-          <Form.Group controlId="address">
-            <Form.Label>Address</Form.Label>
-            <Form.Control
-              type="text"
-              name="address"
-              value={formData.address}
-              onChange={handleChange}
-            />
-          </Form.Group>
-          <Form.Group controlId="isImageReview">
-            <Form.Check
-              type="checkbox"
-              label="Is Image Review?"
-              name="isImageReview"
-              checked={formData.isImageReview}
-              onChange={handleChange}
-            />
-          </Form.Group>
-          <Form.Group controlId="image">
-            <Form.Label>Image Upload</Form.Label>
-            <Form.Control type="file" onChange={handleImageUpload} />
-            {imagePreview ? (
-              <Image
-                thumbnail
-                className="image-preview"
-                src={imagePreview}
-                alt="Preview"
+          <fieldset disabled={busy || !!loadError}>
+            <Form.Group controlId="name">
+              <Form.Label>Name</Form.Label>
+              <Form.Control
+                type="text"
+                name="name"
+                value={formData.name}
+                onChange={handleChange}
+                required
               />
-            ) : (
-              <p>No image selected</p>
-            )}
-          </Form.Group>
-          <Form.Group controlId="imageLink">
-            <Form.Label>Image Link (if already uploaded)</Form.Label>
-            <Form.Control
-              type="text"
-              name="imageLink"
-              value={formData.imageLink}
-              onChange={handleChange}
-              disabled={!isEditing}
-            />
-          </Form.Group>
-          <Button variant="primary" type="submit">
-            {isEditing ? "Update" : "Submit"}
-          </Button>
+            </Form.Group>
+            <Form.Group controlId="review">
+              <Form.Label>Review</Form.Label>
+              <Form.Control
+                as="textarea"
+                rows={4}
+                name="review"
+                value={formData.review}
+                onChange={handleChange}
+                required
+              />
+            </Form.Group>
+            <Form.Group controlId="reviewDate">
+              <Form.Label>Review Date</Form.Label>
+              <Form.Control
+                type="date"
+                name="reviewDate"
+                value={formData.reviewDate}
+                onChange={handleChange}
+                required
+              />
+            </Form.Group>
+            <Form.Group controlId="stars">
+              <Form.Label>Stars</Form.Label>
+              <Form.Control
+                type="number"
+                name="stars"
+                value={formData.stars}
+                min="1"
+                max="5"
+                onChange={handleChange}
+                required
+              />
+            </Form.Group>
+            <Form.Group controlId="subHead">
+              <Form.Label>SubHead</Form.Label>
+              <Form.Control
+                type="text"
+                name="subHead"
+                value={formData.subHead}
+                onChange={handleChange}
+              />
+            </Form.Group>
+            <Form.Group controlId="country">
+              <Form.Label>Country</Form.Label>
+              <Form.Control
+                type="text"
+                name="country"
+                value={formData.country}
+                onChange={handleChange}
+              />
+            </Form.Group>
+            <Form.Group controlId="city">
+              <Form.Label>City</Form.Label>
+              <Form.Control
+                type="text"
+                name="city"
+                value={formData.city}
+                onChange={handleChange}
+              />
+            </Form.Group>
+            <Form.Group controlId="address">
+              <Form.Label>Address</Form.Label>
+              <Form.Control
+                type="text"
+                name="address"
+                value={formData.address}
+                onChange={handleChange}
+              />
+            </Form.Group>
+            <Form.Group controlId="isImageReview">
+              <Form.Check
+                type="checkbox"
+                label="Is Image Review?"
+                name="isImageReview"
+                checked={formData.isImageReview}
+                onChange={handleChange}
+              />
+            </Form.Group>
+            <Form.Group controlId="image">
+              <Form.Label>Image Upload</Form.Label>
+              <Form.Control
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handleImageUpload}
+              />
+              {imagePreview ? (
+                <Image
+                  thumbnail
+                  className="image-preview"
+                  src={imagePreview}
+                  alt="Preview"
+                />
+              ) : (
+                <p>No image selected</p>
+              )}
+            </Form.Group>
+            <Form.Group controlId="imageLink">
+              <Form.Label>Image Link (if already uploaded)</Form.Label>
+              <Form.Control
+                type="text"
+                name="imageLink"
+                value={formData.imageLink}
+                onChange={handleChange}
+                disabled={!isEditing}
+              />
+            </Form.Group>
+            <div className="upload-status" role="status" aria-live="polite">
+              {busy && (
+                <>
+                  Uploading and saving… {progress}%
+                  <progress max="100" value={progress} />
+                </>
+              )}
+            </div>
+            <Button
+              variant="primary"
+              type="submit"
+              disabled={busy || !!loadError}
+            >
+              {isEditing ? "Update" : "Submit"}
+            </Button>
+          </fieldset>
         </Form>
         <CustomToast
           show={showToast.show}

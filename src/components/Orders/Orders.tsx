@@ -1,8 +1,17 @@
-import React, { FC, useEffect, useState } from "react";
+import { uploadReferences, cleanupUploads } from "../../lib/images";
+import { validateImages } from "../../lib/artwork";
+import ArtworkImage from "../ArtworkImage/ArtworkImage";
+import React, { FC, useEffect, useState, useRef } from "react";
 import "./Orders.css";
-import { myWork } from "../../interface/myWork";
-import { Timestamp, addDoc, collection, getDocs } from "firebase/firestore";
-import { db, storage } from "../../firebase";
+
+import {
+  Timestamp,
+  collection,
+  doc,
+  setDoc,
+  getDocs,
+} from "firebase/firestore";
+import { db } from "../../firebase";
 import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
@@ -11,7 +20,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Card, Button, Form, Row, Col } from "react-bootstrap";
 import country_codes from "../../constants/country_code.json";
 import emailjs from "emailjs-com";
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+
 import { OrderFormDataField } from "../../interface/OrderFormData";
 import CustomToast from "../CustomToast/CustomToast";
 import { FAQItem } from "../../interface/FAQItem";
@@ -19,8 +28,8 @@ import { commissionWork } from "../../interface/commissionWork";
 import { Helmet } from "react-helmet-async";
 import Preloader from "../Preloader/Preloader";
 import Select from "react-select";
-import AOS from 'aos';
-import 'aos/dist/aos.css';
+import AOS from "aos";
+import "aos/dist/aos.css";
 
 interface OrdersProps {}
 
@@ -34,7 +43,11 @@ const Orders: FC<OrdersProps> = () => {
     message: "",
     type: "success" as "success" | "error",
   });
-  const [orderType, setOrderType] = useState("");
+  const submitting = useRef(false);
+  const [busy, setBusy] = useState(false),
+    [progress, setProgress] = useState(0);
+  const orderId = useRef(doc(collection(db, "orders")).id);
+  const uploaded = useRef<{ urls: string[]; paths: string[] } | null>(null);
   const [formData, setFormData] = useState<OrderFormDataField>({
     artworkType: "",
     communication: "",
@@ -48,7 +61,6 @@ const Orders: FC<OrdersProps> = () => {
     referenceImages: [],
   });
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-  const [searchQuery, setSearchQuery] = useState("");
 
   const toggleFAQ = (index: number) => {
     setOpenFAQ(openFAQ === index ? null : index);
@@ -59,7 +71,7 @@ const Orders: FC<OrdersProps> = () => {
     window.scrollTo(0, 0);
     AOS.init({
       duration: 1200,
-      once: true, 
+      once: true,
     });
     const fetchCommissionWorks = async () => {
       setLoading(true);
@@ -122,7 +134,7 @@ const Orders: FC<OrdersProps> = () => {
         "service_fk0i5tc",
         "template_y4bjyb9",
         templateParams,
-        "i-tIKh4WccTEswjQ8"
+        "i-tIKh4WccTEswjQ8",
       )
       .then(
         (response) => {
@@ -130,7 +142,7 @@ const Orders: FC<OrdersProps> = () => {
         },
         (err) => {
           console.log("FAILED...", err);
-        }
+        },
       );
   };
 
@@ -275,31 +287,22 @@ const Orders: FC<OrdersProps> = () => {
   const handleInputChange = (
     event: React.ChangeEvent<
       HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >
+    >,
   ) => {
     const { name, value } = event.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files) {
-      const filesArray = Array.from(event.target.files);
-      setSelectedFiles(filesArray);
-
-      const fileReaders = filesArray.map((file) => {
-        const reader = new FileReader();
-        reader.readAsDataURL(file);
-        return reader;
-      });
-
-      const images = fileReaders.map((reader) => {
-        return new Promise<string>((resolve) => {
-          reader.onload = () => resolve(reader.result as string);
-        });
-      });
+    const files = Array.from(event.target.files || []);
+    try {
+      validateImages(files);
+      setSelectedFiles(files);
+    } catch (error: any) {
+      event.target.value = "";
+      setShowToast({ show: true, message: error.message, type: "error" });
     }
   };
-
   const handleNextStep = () => {
     // Example validation check
     if (step === 1 && formData.artworkType && formData.description) {
@@ -317,70 +320,87 @@ const Orders: FC<OrdersProps> = () => {
     setStep((prev) => prev - 1);
   };
 
-  const uploadImages = async (): Promise<string[]> => {
-    const urls = await Promise.all(
-      selectedFiles.map(async (file) => {
-        const fileRef = ref(storage, `orders/images/${file.name}`);
-        await uploadBytes(fileRef, file);
-        return getDownloadURL(fileRef);
-      })
-    );
-    return urls;
-  };
-
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-
-    // Validate form data here as per your validation function
-    if (!validateFormData(formData)) {
-      return;
-    }
-
-    const imageUrls = await uploadImages(); // Upload images and get URLs
-    const fullFormData = {
-      ...formData,
-      referenceImages: imageUrls, // Add URLs to form data
-      insertedOn: Timestamp.fromDate(new Date()), // Set the timestamp
-    };
-
+    if (submitting.current || !validateFormData(formData)) return;
+    submitting.current = true;
+    setBusy(true);
+    setProgress(0);
     try {
-      await addDoc(collection(db, "orders"), fullFormData);
-      sendEmail(formData.name, JSON.stringify(formData));
+      // Reuse the same ID and uploads on retry: an uncertain network response cannot duplicate an order.
+      if (!uploaded.current)
+        uploaded.current = await uploadReferences(
+          selectedFiles,
+          "orders/images/" + orderId.current,
+          setProgress,
+        );
+      await setDoc(doc(db, "orders", orderId.current), {
+        ...formData,
+        referenceImages: uploaded.current.urls,
+        storagePaths: uploaded.current.paths,
+        insertedOn: Timestamp.now(),
+      });
+      try {
+        sendEmail(formData.name, JSON.stringify(formData));
+      } catch {
+        console.warn("Order saved; notification could not be sent.");
+      }
       setShowToast({
         show: true,
         message: "Order received successfully! We will get back to you soon.",
         type: "success",
       });
-
-      setTimeout(() => {
-        setFormData({
-          artworkType: "",
-          communication: "",
-          contactNumber: "",
-          countryCode: "",
-          deliveryLocation: "",
-          description: "",
-          email: "",
-          instagramUsername: "",
-          name: "",
-          referenceImages: [],
-        });
-        setSelectedFiles([]);
-        setStep(1);
-      }, 4000);
-    } catch (error) {
-      console.error("Failed to submit order:", error);
+      setFormData({
+        artworkType: "",
+        communication: "",
+        contactNumber: "",
+        countryCode: "",
+        deliveryLocation: "",
+        description: "",
+        email: "",
+        instagramUsername: "",
+        name: "",
+        referenceImages: [],
+      });
+      setSelectedFiles([]);
+      uploaded.current = null;
+      orderId.current = doc(collection(db, "orders")).id;
+      setStep(1);
+    } catch (error: any) {
       setShowToast({
         show: true,
-        message: "Failed to place the order.",
+        message:
+          "Could not submit the order. Your details are preserved; please retry.",
         type: "error",
       });
+    } finally {
+      submitting.current = false;
+      setBusy(false);
     }
   };
-
-  const filteredCountryCodes = country_codes.country_code.filter((code) =>
-    code.code.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const resetReferences = async () => {
+    if (submitting.current) return;
+    submitting.current = true;
+    setBusy(true);
+    try {
+      if (uploaded.current) {
+        const failed = await cleanupUploads(uploaded.current.paths);
+        if (failed.length) {
+          setShowToast({
+            show: true,
+            message: "Could not remove uploaded references. Please retry.",
+            type: "error",
+          });
+          return;
+        }
+      }
+      uploaded.current = null;
+      setSelectedFiles([]);
+    } finally {
+      submitting.current = false;
+      setBusy(false);
+    }
+  };
 
   const countryCodeOptions = country_codes.country_code.map((code) => ({
     value: code.dial_code,
@@ -401,7 +421,10 @@ const Orders: FC<OrdersProps> = () => {
       ) : (
         <div className="Orders padded-container">
           <Helmet>
-            <title>The Arts Diary | Custom Orders - Get Personalized Artworks Crafted to Your Preference</title>
+            <title>
+              The Arts Diary | Custom Orders - Get Personalized Artworks Crafted
+              to Your Preference
+            </title>
             <meta
               name="description"
               content="Order personalized artworks tailored to your preferences at The Arts Diary. Whether it's a portrait, a landscape, or a unique piece for a special occasion, we bring your ideas to life with exquisite craftsmanship and attention to detail."
@@ -410,7 +433,10 @@ const Orders: FC<OrdersProps> = () => {
               name="keywords"
               content="custom artwork, personalized portraits, art commission, bespoke art services, order custom art, portrait artist, custom gifts"
             />
-            <meta property="og:title" content="The Arts Diary | Custom Orders - Get Personalized Artworks Crafted to Your Preference" />
+            <meta
+              property="og:title"
+              content="The Arts Diary | Custom Orders - Get Personalized Artworks Crafted to Your Preference"
+            />
             <meta property="og:type" content="website" />
             <meta
               property="og:description"
@@ -425,7 +451,10 @@ const Orders: FC<OrdersProps> = () => {
               content="https://theartsdiary.ayushkarn.in/orders"
             />
             <meta name="twitter:card" content="summary_large_image" />
-            <meta name="twitter:title" content="The Arts Diary | Custom Orders - Get Personalized Artworks Crafted to Your Preference" />
+            <meta
+              name="twitter:title"
+              content="The Arts Diary | Custom Orders - Get Personalized Artworks Crafted to Your Preference"
+            />
             <meta
               name="twitter:description"
               content="Order personalized artworks tailored to your preferences at The Arts Diary. Whether it's a portrait, a landscape, or a unique piece for a special occasion, we bring your ideas to life with exquisite craftsmanship and attention to detail."
@@ -443,9 +472,9 @@ const Orders: FC<OrdersProps> = () => {
             <Slider {...settings}>
               {commissions.map((item, index) => (
                 <div className="slider-item" key={index}>
-                  <img
+                  <ArtworkImage
                     className="slider-image"
-                    src={item.imageLink}
+                    image={item}
                     alt={item.title}
                   />
                   <div className="slider-text">
@@ -486,8 +515,13 @@ const Orders: FC<OrdersProps> = () => {
             <div className="container-content mt-4">
               <div className="highlights">
                 <div className="row">
-                  <div className="col-md-3 d-flex flex-column justify-content-center align-items-center" data-aos="fade-up">
+                  <div
+                    className="col-md-3 d-flex flex-column justify-content-center align-items-center"
+                    data-aos="fade-up"
+                  >
                     <img
+                      loading="lazy"
+                      decoding="async"
                       className="highlight-img"
                       src="/assets/personalized_artwork.jpeg"
                       alt="personalized artwork highlight"
@@ -496,8 +530,13 @@ const Orders: FC<OrdersProps> = () => {
                       Handcrafted to your Specifications
                     </div>
                   </div>
-                  <div className="col-md-3 d-flex flex-column justify-content-center align-items-center" data-aos="fade-up">
+                  <div
+                    className="col-md-3 d-flex flex-column justify-content-center align-items-center"
+                    data-aos="fade-up"
+                  >
                     <img
+                      loading="lazy"
+                      decoding="async"
                       className="highlight-img"
                       src="/assets/quality_materials.jpeg"
                       alt="quality materials highlight"
@@ -506,8 +545,13 @@ const Orders: FC<OrdersProps> = () => {
                       Premium Quality and Craftsmanship
                     </span>
                   </div>
-                  <div className="col-md-3 d-flex flex-column justify-content-center align-items-center" data-aos="fade-up">
+                  <div
+                    className="col-md-3 d-flex flex-column justify-content-center align-items-center"
+                    data-aos="fade-up"
+                  >
                     <img
+                      loading="lazy"
+                      decoding="async"
                       className="highlight-img"
                       src="/assets/easy_order.jpeg"
                       alt="easy ordering highlight"
@@ -516,8 +560,13 @@ const Orders: FC<OrdersProps> = () => {
                       Hassle-Free ordering process
                     </span>
                   </div>
-                  <div className="col-md-3 d-flex flex-column justify-content-center align-items-center" data-aos="fade-up">
+                  <div
+                    className="col-md-3 d-flex flex-column justify-content-center align-items-center"
+                    data-aos="fade-up"
+                  >
                     <img
+                      loading="lazy"
+                      decoding="async"
                       className="highlight-img"
                       src="/assets/happy_customer.jpeg"
                       alt="happy constomer highlight"
@@ -531,6 +580,8 @@ const Orders: FC<OrdersProps> = () => {
               <div className="order-form-container mt-5">
                 <div className="order-form-image" data-aos="fade-right">
                   <img
+                    loading="lazy"
+                    decoding="async"
                     className="order-form-image-img"
                     src="/assets/wall_mockup_beautyWithin.jpg"
                     alt="Transform Your Space into Timless Art"
@@ -563,199 +614,229 @@ const Orders: FC<OrdersProps> = () => {
                   </div>
 
                   <Form onSubmit={handleSubmit} data-aos="fade-up">
-                    {step === 1 && (
-                      <>
-                        <div className="order-type-selection">
-                          <Form.Label>Select order type</Form.Label>
-                          <div className="card-container">
-                            {[
-                              "B/W Portrait",
-                              "Colour Portrait",
-                              "Large Scale Work",
-                              "Digital Illustration",
-                              "Others",
-                            ].map((type, index) => (
-                              <Card
-                                key={index}
-                                className={`order-type-card ${
-                                  formData.artworkType === type
-                                    ? "selected"
-                                    : ""
-                                }`}
-                                onClick={() =>
-                                  setFormData({
-                                    ...formData,
-                                    artworkType: type,
-                                  })
-                                }
-                              >
-                                <Card.Body>{type}</Card.Body>
-                              </Card>
-                            ))}
-                          </div>
-                        </div>
-                        <Form.Group controlId="description">
-                          <Form.Label>Tell us your vision</Form.Label>
-                          <Form.Control
-                            as="textarea"
-                            rows={3}
-                            name="description"
-                            value={formData.description}
-                            onChange={handleInputChange}
-                          />
-                        </Form.Group>
-                        <Form.Group controlId="imageUpload">
-                          <Form.Label>
-                            Reference Images (if available)
-                          </Form.Label>
-                          <Form.Control
-                            type="file"
-                            multiple
-                            onChange={handleFileChange}
-                          />
-                        </Form.Group>
-                        <div className="container-buttons">
-                          <Button
-                            onClick={handleNextStep}
-                            className="btn-container-action-inverted mt-4"
-                            style={{
-                              border: "2px solid var(--permanent-dark-color)",
-                              color: "var(--permanent-dark-color)",
-                              backgroundColor:"var(--dim-white-color)",
-                            }}
-                          >
-                            Next
-                          </Button>
-                        </div>
-                      </>
-                    )}
-
-                    {step === 2 && (
-                      <>
-                        <Row>
-                          <Col md={6}>
-                            <Form.Group controlId="name">
-                              <Form.Label>Name</Form.Label>
-                              <Form.Control
-                                type="text"
-                                name="name"
-                                value={formData.name}
-                                onChange={handleInputChange}
-                                placeholder="Full Name"
-                                required
-                              />
-                            </Form.Group>
-                          </Col>
-                          <Col md={6}>
-                            <Form.Group controlId="email">
-                              <Form.Label>Email</Form.Label>
-                              <Form.Control
-                                type="email"
-                                name="email"
-                                value={formData.email}
-                                onChange={handleInputChange}
-                                placeholder="Email"
-                                required
-                              />
-                            </Form.Group>
-                          </Col>
-                        </Row>
-                        <Row>
-                          <Col md={3}>
-                            <Form.Group controlId="email">
-                              <Form.Label>Country Code</Form.Label>
-                              <Select
-                                options={countryCodeOptions}
-                                onChange={handleCountryCodeChange}
-                                value={countryCodeOptions.find(
-                                  (option) =>
-                                    option.value === formData.countryCode
-                                )}
-                              />
-                            </Form.Group>
-                          </Col>
-                          <Col md={4}>
-                            <Form.Group controlId="email">
-                              <Form.Label>Mobile Number</Form.Label>
-                              <Form.Control
-                                type="text"
-                                name="contactNumber"
-                                value={formData.contactNumber}
-                                onChange={handleInputChange}
-                                placeholder="123-4567-890"
-                              />
-                            </Form.Group>
-                          </Col>
-                          <Col md={5}>
-                            <Form.Group controlId="instagramUsername">
-                              <Form.Label>Instagram Username</Form.Label>
-                              <Form.Control
-                                type="text"
-                                name="instagramUsername"
-                                value={formData.instagramUsername}
-                                onChange={handleInputChange}
-                                placeholder="@"
-                              />
-                            </Form.Group>
-                          </Col>
-                        </Row>
-
-                        <div className="order-type-selection">
-                          <Form.Label>How shall we reach out</Form.Label>
-                          <div className="communication-card-container">
-                            {["Email", "Whatsapp", "Instagram"].map(
-                              (type, index) => (
+                    <fieldset disabled={busy}>
+                      {step === 1 && (
+                        <>
+                          <div className="order-type-selection">
+                            <Form.Label>Select order type</Form.Label>
+                            <div className="card-container">
+                              {[
+                                "B/W Portrait",
+                                "Colour Portrait",
+                                "Large Scale Work",
+                                "Digital Illustration",
+                                "Others",
+                              ].map((type, index) => (
                                 <Card
                                   key={index}
-                                  className={`communication-type-card ${
-                                    formData.communication === type
+                                  className={`order-type-card ${
+                                    formData.artworkType === type
                                       ? "selected"
                                       : ""
                                   }`}
                                   onClick={() =>
                                     setFormData({
                                       ...formData,
-                                      communication: type,
+                                      artworkType: type,
                                     })
                                   }
                                 >
                                   <Card.Body>{type}</Card.Body>
                                 </Card>
-                              )
-                            )}
+                              ))}
+                            </div>
                           </div>
-                        </div>
-                        <Form.Group controlId="description">
-                          <Form.Label>Delivery Location</Form.Label>
-                          <Form.Control
-                            as="textarea"
-                            rows={3}
-                            name="deliveryLocation"
-                            value={formData.deliveryLocation}
-                            onChange={handleInputChange}
-                          />
-                        </Form.Group>
-                        <div className="container-buttons justify-content-between">
-                          <Button
-                            onClick={handlePreviousStep}
-                            className="btn-container-action-inverted mt-4"
-                            style={{
-                              border: "2px solid var(--permanent-dark-color)",
-                              color: "var(--permanent-dark-color)",
-                              backgroundColor:"var(--dim-white-color)",
-                            }}
-                          >
-                            Back
-                          </Button>
-                          <Button
-                            type="submit"
-                            className="btn-container-action mt-4"
-                          >
-                            Submit
-                          </Button>
-                        </div>
-                      </>
-                    )}
+                          <Form.Group controlId="description">
+                            <Form.Label>Tell us your vision</Form.Label>
+                            <Form.Control
+                              as="textarea"
+                              rows={3}
+                              name="description"
+                              value={formData.description}
+                              onChange={handleInputChange}
+                            />
+                          </Form.Group>
+                          <Form.Group controlId="imageUpload">
+                            <Form.Label>
+                              Reference Images (if available)
+                            </Form.Label>
+                            <Form.Control
+                              type="file"
+                              accept="image/jpeg,image/png,image/webp"
+                              disabled={!!uploaded.current}
+                              multiple
+                              onChange={handleFileChange}
+                            />
+                            <p>
+                              Up to 5 images, 15 MB each. JPEG, PNG or WebP.
+                            </p>
+                            {selectedFiles.length > 0 && (
+                              <p>
+                                {selectedFiles.map((f) => f.name).join(", ")}{" "}
+                                <button type="button" onClick={resetReferences}>
+                                  Clear images
+                                </button>
+                              </p>
+                            )}
+                          </Form.Group>
+                          <div className="container-buttons">
+                            <Button
+                              onClick={handleNextStep}
+                              className="btn-container-action-inverted mt-4"
+                              style={{
+                                border: "2px solid var(--permanent-dark-color)",
+                                color: "var(--permanent-dark-color)",
+                                backgroundColor: "var(--dim-white-color)",
+                              }}
+                            >
+                              Next
+                            </Button>
+                          </div>
+                        </>
+                      )}
+
+                      {step === 2 && (
+                        <>
+                          <Row>
+                            <Col md={6}>
+                              <Form.Group controlId="name">
+                                <Form.Label>Name</Form.Label>
+                                <Form.Control
+                                  type="text"
+                                  name="name"
+                                  value={formData.name}
+                                  onChange={handleInputChange}
+                                  placeholder="Full Name"
+                                  required
+                                />
+                              </Form.Group>
+                            </Col>
+                            <Col md={6}>
+                              <Form.Group controlId="email">
+                                <Form.Label>Email</Form.Label>
+                                <Form.Control
+                                  type="email"
+                                  name="email"
+                                  value={formData.email}
+                                  onChange={handleInputChange}
+                                  placeholder="Email"
+                                  required
+                                />
+                              </Form.Group>
+                            </Col>
+                          </Row>
+                          <Row>
+                            <Col md={3}>
+                              <Form.Group controlId="countryCode">
+                                <Form.Label>Country Code</Form.Label>
+                                <Select
+                                  inputId="countryCode"
+                                  options={countryCodeOptions}
+                                  onChange={handleCountryCodeChange}
+                                  value={countryCodeOptions.find(
+                                    (option) =>
+                                      option.value === formData.countryCode,
+                                  )}
+                                />
+                              </Form.Group>
+                            </Col>
+                            <Col md={4}>
+                              <Form.Group controlId="contactNumber">
+                                <Form.Label>Mobile Number</Form.Label>
+                                <Form.Control
+                                  type="text"
+                                  name="contactNumber"
+                                  value={formData.contactNumber}
+                                  onChange={handleInputChange}
+                                  placeholder="123-4567-890"
+                                />
+                              </Form.Group>
+                            </Col>
+                            <Col md={5}>
+                              <Form.Group controlId="instagramUsername">
+                                <Form.Label>Instagram Username</Form.Label>
+                                <Form.Control
+                                  type="text"
+                                  name="instagramUsername"
+                                  value={formData.instagramUsername}
+                                  onChange={handleInputChange}
+                                  placeholder="@"
+                                />
+                              </Form.Group>
+                            </Col>
+                          </Row>
+
+                          <div className="order-type-selection">
+                            <Form.Label>How shall we reach out</Form.Label>
+                            <div className="communication-card-container">
+                              {["Email", "Whatsapp", "Instagram"].map(
+                                (type, index) => (
+                                  <Card
+                                    key={index}
+                                    className={`communication-type-card ${
+                                      formData.communication === type
+                                        ? "selected"
+                                        : ""
+                                    }`}
+                                    onClick={() =>
+                                      setFormData({
+                                        ...formData,
+                                        communication: type,
+                                      })
+                                    }
+                                  >
+                                    <Card.Body>{type}</Card.Body>
+                                  </Card>
+                                ),
+                              )}
+                            </div>
+                          </div>
+                          <Form.Group controlId="deliveryLocation">
+                            <Form.Label>Delivery Location</Form.Label>
+                            <Form.Control
+                              as="textarea"
+                              rows={3}
+                              name="deliveryLocation"
+                              value={formData.deliveryLocation}
+                              onChange={handleInputChange}
+                            />
+                          </Form.Group>
+                          <div className="container-buttons justify-content-between">
+                            <Button
+                              disabled={busy}
+                              onClick={handlePreviousStep}
+                              className="btn-container-action-inverted mt-4"
+                              style={{
+                                border: "2px solid var(--permanent-dark-color)",
+                                color: "var(--permanent-dark-color)",
+                                backgroundColor: "var(--dim-white-color)",
+                              }}
+                            >
+                              Back
+                            </Button>
+                            <Button
+                              type="submit"
+                              disabled={busy}
+                              className="btn-container-action mt-4"
+                            >
+                              Submit
+                            </Button>
+                          </div>
+                        </>
+                      )}
+                    </fieldset>
+                    <div
+                      className="upload-status"
+                      role="status"
+                      aria-live="polite"
+                    >
+                      {busy && (
+                        <>
+                          Uploading and saving… {progress}%
+                          <progress max="100" value={progress} />
+                        </>
+                      )}
+                    </div>
                   </Form>
                 </div>
               </div>

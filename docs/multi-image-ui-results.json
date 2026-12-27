@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "fullScreen": {
+    "desktop": true,
+    "mobile": true,
+    "pinchZoomIn": 2.3,
+    "pageZoomUnchanged": true,
+    "consoleErrors": []
+  },
+  "checks": [
+    "independent single cover and featured choice",
+    "detail photo viewer selects every image, cover first",
+    "formatted populated fields and hidden empty fields",
+    "light/dark editor styling",
+    "desktop photos beside facts; complete mobile viewer before facts",
+    "multiple file input and removal"
+  ],
+  "consoleErrors": [],
+  "adminTable": "metadata columns and horizontal containment verified",
+  "remoteWrites": 0
+}

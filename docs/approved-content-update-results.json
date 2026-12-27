@@ -1,0 +1,64 @@
+{
+  "status": "applied",
+  "finishedAt": "2026-12-27T17:45:29.918Z",
+  "project": "theartsdiary-25cf4",
+  "worksBefore": 33,
+  "worksAfter": 28,
+  "imagesBefore": 33,
+  "imagesAfter": 33,
+  "retired": 5,
+  "recordVerification": {
+    "ok": true,
+    "works": 28,
+    "expectedWorks": 28,
+    "failures": []
+  },
+  "catalogRebuilt": true,
+  "corrections": {
+    "scarceYear": 2018,
+    "sizes": {
+      "The Purr-fect Pair": "A4",
+      "Black Spider-Man": "A4",
+      "The Boy Who Lived": "A5",
+      "Shrinkhala Khatiwada": "A4",
+      "Forever Love": "A5"
+    },
+    "cupcakeMaterials": "Faber-Castell Polychromos coloured pencils",
+    "presentationDates": {
+      "Sonu Nigam": "14 February 2019",
+      "Shreya Ghoshal": "14 February 2020"
+    }
+  },
+  "preserved": [
+    "all 33 images and their original Storage objects",
+    "richer canonical descriptions",
+    "Priyal Gor works remain separate",
+    "paper, materials/tools, time, references, collaboration and poem",
+    "existing Sonu and Shreya Home featured images",
+    "related Instagram links"
+  ],
+  "tests": {
+    "application": 73,
+    "contentUpdate": 18,
+    "existingMigration": 19,
+    "failed": 0,
+    "typescript": "passed",
+    "eslint": "passed",
+    "productionBuild": "passed"
+  },
+  "securityFinding": "The approved Firestore write transaction succeeded in a fresh Node process without Firebase Auth sign-in. Admin write rules for myWorks and gallery need tightening; no access rules were changed.",
+  "liveBrowser": {
+    "passed": true,
+    "activeWorks": 28,
+    "storedImages": 33,
+    "galleryCoversLoaded": 28,
+    "mergedFullImagesLoaded": 10,
+    "retiredPosts": 5,
+    "homeFeaturedPhotosPreserved": [
+      "Sonu Nigam",
+      "Shreya Ghoshal"
+    ],
+    "categoryFilter": "Anime & Manga verified",
+    "consoleErrors": []
+  }
+}

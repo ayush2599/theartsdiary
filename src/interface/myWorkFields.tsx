@@ -1,11 +1,32 @@
+import { ArtworkPhoto } from "../lib/artworkImages";
 export interface myWorkFields {
-    title: string;
-    description: string;
-    year: number;
-    category: string;
-    size: string;
-    imageLink: string;
-    thumbLink: string;
-    instaPostLink: string;
-    isFeatured: boolean;
-  }
+  images?: ArtworkPhoto[];
+  coverImageId?: string;
+  featuredImageId?: string;
+  categoryKey?: string;
+  medium?: string;
+  mediums?: string[];
+  style?: string;
+  format?: string;
+  taxonomyVersion?: number;
+  legacyCategory?: string;
+  location?: string;
+  sketchDate?: string;
+  story?: string;
+  isUrbanFeatured?: boolean;
+  smallLink?: string;
+  originalLink?: string;
+  imageWidth?: number;
+  imageHeight?: number;
+  storagePaths?: string[];
+  title: string;
+  description: string;
+  year: number;
+  category: string;
+  size: string;
+  imageLink: string;
+  thumbLink: string;
+  instaPostLink: string;
+  instagramLinks?: string[];
+  isFeatured: boolean;
+}

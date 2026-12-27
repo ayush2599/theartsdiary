@@ -1,0 +1,120 @@
+{
+  "sorting": {
+    "field": "Artwork year",
+    "direction": "Newest first",
+    "visualFlow": "Left to right, then down",
+    "sortSelector": false
+  },
+  "viewer": {
+    "photos": "Single grouped viewer with thumbnails and manual arrows/keyboard controls",
+    "desktop": "Larger image column and taller image area; details beside it",
+    "mobile": "Complete photo viewer before the artwork information",
+    "cropping": "All tested main photos fully visible at natural proportions",
+    "testedImageHeight": {
+      "previousDesktop": 528,
+      "currentDesktop": 727.96875
+    }
+  },
+  "verification": {
+    "applicationTests": {
+      "passed": 78,
+      "failed": 0
+    },
+    "typescript": "passed",
+    "eslint": "passed",
+    "productionBuild": "passed",
+    "responsiveImageFit": {
+      "results": [
+        {
+          "viewport": {
+            "width": 1440,
+            "height": 960
+          },
+          "image": 1,
+          "inside": true,
+          "visible": true,
+          "height": 727.96875,
+          "ratio": 0.7033483580167418,
+          "natural": 0.7033333333333334
+        },
+        {
+          "viewport": {
+            "width": 1440,
+            "height": 960
+          },
+          "image": 2,
+          "inside": true,
+          "visible": true,
+          "height": 727.984375,
+          "ratio": 0.881650962632268,
+          "natural": 0.8816326530612245
+        },
+        {
+          "viewport": {
+            "width": 1280,
+            "height": 640
+          },
+          "image": 1,
+          "inside": true,
+          "visible": true,
+          "height": 447.96875,
+          "ratio": 0.7033484478549006,
+          "natural": 0.7033333333333334
+        },
+        {
+          "viewport": {
+            "width": 1280,
+            "height": 640
+          },
+          "image": 2,
+          "inside": true,
+          "visible": true,
+          "height": 447.984375,
+          "ratio": 0.8816574238777859,
+          "natural": 0.8816326530612245
+        },
+        {
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "image": 1,
+          "inside": true,
+          "visible": true,
+          "height": 474.875,
+          "ratio": 0.7033429849960516,
+          "natural": 0.7033333333333334
+        },
+        {
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "image": 2,
+          "inside": true,
+          "visible": true,
+          "height": 378.828125,
+          "ratio": 0.8816663229531863,
+          "natural": 0.8816326530612245
+        }
+      ],
+      "errors": []
+    },
+    "liveBrowser": {
+      "passed": true,
+      "activeWorks": 28,
+      "storedImages": 33,
+      "galleryCoversLoaded": 28,
+      "mergedFullImagesLoaded": 10,
+      "retiredPosts": 5,
+      "homeFeaturedPhotosPreserved": [
+        "Sonu Nigam",
+        "Shreya Ghoshal"
+      ],
+      "categoryFilter": "Anime & Manga verified",
+      "sorting": "Newest year first; visual row order verified",
+      "viewer": "All merged images selectable in one viewer",
+      "consoleErrors": []
+    }
+  }
+}

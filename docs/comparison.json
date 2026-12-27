@@ -1,0 +1,15 @@
+{
+  "baselineMainGzipBytes": 637897,
+  "updatedMainGzipBytes": 327001,
+  "heroOriginalBytes": 1676978,
+  "heroDesktopBytes": 103306,
+  "heroMobileBytes": 43116,
+  "baselineArtworkCount": 34,
+  "baselineImages": {
+    "total": 34,
+    "loaded": 34,
+    "failures": []
+  },
+  "baselineExternalStylesheets": 4,
+  "updatedExternalStylesheets": 0
+}

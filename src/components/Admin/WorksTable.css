@@ -1,0 +1,82 @@
+.admin-works-table-wrap {
+  min-width: 0;
+}
+.admin-works-table-wrap .table-responsive {
+  width: 100%;
+  border-radius: 0 8px 0 8px;
+}
+.admin-works-table {
+  min-width: 1100px;
+  font-size: 0.84rem;
+  color: var(--text-color);
+  --bs-table-color: var(--text-color);
+  --bs-table-bg: var(--background-color);
+  --bs-table-hover-color: var(--text-color);
+  --bs-table-hover-bg: var(--light-background-color);
+  --bs-table-border-color: #8884;
+}
+.admin-works-table thead th {
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--text-color);
+  border-color: #8884;
+}
+.admin-works-table tbody td,
+.admin-works-table tbody th {
+  vertical-align: middle;
+  border-color: #8884;
+  background: var(--background-color);
+  padding: 12px 10px;
+}
+.admin-works-table .admin-work-title {
+  min-width: 160px;
+  max-width: 230px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.admin-work-preview {
+  display: block;
+  width: 54px;
+  height: 68px;
+  object-fit: cover;
+  border-radius: 2px;
+}
+.admin-work-secondary {
+  display: block;
+  font-size: 0.74rem;
+  line-height: 1.5;
+  opacity: 0.7;
+  margin-top: 5px;
+}
+.admin-work-year {
+  white-space: nowrap;
+}
+.admin-work-badge {
+  display: inline-block;
+  padding: 3px 7px;
+  border: 1px solid #8887;
+  border-radius: 0 6px 0 6px;
+  font-size: 0.72rem;
+  margin: 2px 4px 2px 0;
+  white-space: nowrap;
+}
+.admin-work-muted {
+  opacity: 0.65;
+}
+.admin-work-actions {
+  display: flex;
+  gap: 6px;
+}
+.admin-work-actions .action-button {
+  margin: 0;
+}
+.admin-work-table-note {
+  font-size: 0.76rem;
+  color: var(--permanent-dark-color);
+  margin: 10px 4px;
+  opacity: 0.75;
+}
+.admin-work-empty {
+  text-align: center;
+  padding: 30px !important;
+}

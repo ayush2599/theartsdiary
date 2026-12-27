@@ -33,7 +33,7 @@ const Contact: FC<ContactProps> = () => {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
-  
+
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
@@ -118,7 +118,7 @@ const Contact: FC<ContactProps> = () => {
 
       <div className="contact-content">
         <div className="branding">
-          <img
+          <img loading="lazy" decoding="async"
             src="assets/logo.png"
             alt="The Arts Diary Logo"
             className="brand-logo"
