@@ -1,3 +1,4 @@
+import { getSketchbookWorks } from "./gallery";
 import { getUrbanShowcase } from "./gallery";
 import { getGalleryPage, getFeatured, getCatalog } from "./gallery";
 import {
@@ -185,4 +186,44 @@ test("legacy data is sorted newest year first before it is paginated", async () 
   expect(
     [...first.works, ...second.works].map((work) => Number(work.year)),
   ).toEqual([...years].sort((a, b) => b - a));
+});
+
+test("sketchbook reads the complete metadata once and reuses it for filtered editions", async () => {
+  const docs = [
+    {
+      id: "older",
+      data: () => ({
+        title: "Older",
+        year: 2018,
+        categoryKey: "portraits",
+        category: "Portraits",
+        mediums: ["graphite"],
+        taxonomyVersion: 2,
+      }),
+    },
+    {
+      id: "newer",
+      data: () => ({
+        title: "Newer",
+        year: 2024,
+        categoryKey: "urban-sketches",
+        category: "Urban Sketches",
+        mediums: ["pen-and-ink"],
+        taxonomyVersion: 2,
+      }),
+    },
+  ];
+  (getDocs as jest.Mock).mockResolvedValue({ docs, size: 2 });
+  expect((await getSketchbookWorks()).map((w) => w.title)).toEqual([
+    "Older",
+    "Newer",
+  ]);
+  expect(
+    (await getSketchbookWorks("portraits", "2018", "graphite")).map(
+      (w) => w.title,
+    ),
+  ).toEqual(["Older"]);
+  expect(await getSketchbookWorks("portraits", "2024", "graphite")).toEqual([]);
+  expect(getDocs).toHaveBeenCalledTimes(1);
+  expect(limit).not.toHaveBeenCalled();
 });

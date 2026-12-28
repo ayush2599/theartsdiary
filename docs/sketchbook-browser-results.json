@@ -1,0 +1,38 @@
+{
+  "passed": true,
+  "checks": [
+    "Desktop: cover, complete artwork fit, rotate-before-turn, both directions, limits, detail hit-test, dark theme, close/reopen, reduced motion, idle rendering and cleanup",
+    "Mobile: cover, complete artwork fit, rotate-before-turn, both directions, limits, detail hit-test, dark theme, close/reopen, reduced motion, idle rendering and cleanup",
+    "Image failure/retry and WebGL context loss provide working recovery"
+  ],
+  "screenshots": [
+    "docs/screenshots/sketchbook-desktop-cover.png",
+    "docs/screenshots/sketchbook-desktop-portrait.png",
+    "docs/screenshots/sketchbook-desktop-landscape.png",
+    "docs/screenshots/sketchbook-desktop-dark.png",
+    "docs/screenshots/sketchbook-mobile-cover.png",
+    "docs/screenshots/sketchbook-mobile-portrait.png",
+    "docs/screenshots/sketchbook-mobile-landscape.png",
+    "docs/screenshots/sketchbook-mobile-dark.png"
+  ],
+  "consoleErrors": [],
+  "remoteWrites": 0,
+  "paperSound": {
+    "rms": 0.010467316863281811,
+    "peak": 0.0836377888917923,
+    "duration": 0.7,
+    "muteControl": true
+  },
+  "animationFrames": [
+    {
+      "mobile": false,
+      "frames": 7,
+      "intermediate": 3
+    },
+    {
+      "mobile": true,
+      "frames": 15,
+      "intermediate": 11
+    }
+  ]
+}
