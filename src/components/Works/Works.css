@@ -610,3 +610,51 @@
     height: max(140px, calc(100dvh - 190px));
   }
 }
+
+.gallery-view-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin: 0 0 20px;
+}
+.gallery-view-switch > p {
+  margin: 0;
+  font-size: 0.82rem;
+  opacity: 0.7;
+}
+.gallery-view-buttons {
+  display: inline-flex;
+  padding: 4px;
+  border: 1px solid #8885;
+  border-radius: 0 12px 0 12px;
+  gap: 4px;
+}
+.gallery-view-buttons button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 8px 17px;
+  border: 0;
+  border-radius: 0 8px 0 8px;
+  background: transparent;
+  color: var(--text-color);
+  font: inherit;
+  font-size: 0.85rem;
+}
+.gallery-view-buttons button[aria-pressed="true"] {
+  background: var(--text-color);
+  color: var(--background-color);
+}
+.gallery-view-buttons button:hover:not([aria-pressed="true"]) {
+  background: #8882;
+}
+.gallery-view-buttons svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}

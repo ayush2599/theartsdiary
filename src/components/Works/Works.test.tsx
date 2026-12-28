@@ -8,6 +8,19 @@ jest.mock("../../lib/gallery", () => ({
   getGalleryPage: jest.fn(),
   getCatalog: jest.fn(),
 }));
+jest.mock("../Sketchbook/SketchbookCollection", () => ({
+  __esModule: true,
+  default: (props: any) => (
+    <div data-testid="sketchbook-props">
+      {JSON.stringify({
+        category: props.category,
+        order: props.order,
+        year: props.year,
+        medium: props.medium,
+      })}
+    </div>
+  ),
+}));
 const work = (id: string) => ({
   id,
   title: "Sketch " + id,
@@ -177,4 +190,50 @@ test("multi-image work loads only its cover thumbnail until the detail opens", a
   fireEvent.click(screen.getByRole("button", { name: "View Sketch multi" }));
   expect(screen.getAllByRole("img")).toHaveLength(2);
   expect(screen.getByLabelText("Artwork image collection")).toBeInTheDocument();
+});
+
+test("view toggle preserves filters, avoids grid fetching in book mode, and clearing keeps the selected view", async () => {
+  (getGalleryPage as jest.Mock).mockResolvedValue({
+    works: [work("toggle")],
+    cursor: null,
+    more: false,
+  });
+  mount("/works?view=sketchbook&category=portraits&year=2024");
+  expect(await screen.findByTestId("sketchbook-props")).toHaveTextContent(
+    '"category":"portraits"',
+  );
+  expect(getGalleryPage).not.toHaveBeenCalled();
+  expect(screen.getByRole("button", { name: "Sketchbook" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+  await waitFor(() =>
+    expect(screen.getByTestId("sketchbook-props")).toHaveTextContent(
+      '"year":""',
+    ),
+  );
+  expect(screen.getByRole("button", { name: "Sketchbook" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Grid" }));
+  await screen.findByText("Sketch toggle");
+  expect(getGalleryPage).toHaveBeenCalledWith("", "", null, "");
+});
+
+test("clearing artwork filters retains the newest-first sketchbook preference", async () => {
+  mount("/works?view=sketchbook&bookOrder=newest&category=portraits");
+  expect(await screen.findByTestId("sketchbook-props")).toHaveTextContent(
+    '"order":"newest"',
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+  await waitFor(() =>
+    expect(screen.getByTestId("sketchbook-props")).toHaveTextContent(
+      '"category":""',
+    ),
+  );
+  expect(screen.getByTestId("sketchbook-props")).toHaveTextContent(
+    '"order":"newest"',
+  );
 });

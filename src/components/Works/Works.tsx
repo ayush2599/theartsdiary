@@ -2,7 +2,14 @@ import { useTheme } from "../../ThemeContext";
 import ArtworkDetail from "./ArtworkDetail";
 import { getArtworkImage } from "../../lib/artworkImages";
 import { taxonomy, labelFor, match } from "../../lib/taxonomy";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { useSearchParams, useNavigationType } from "react-router-dom";
 import { Modal, Button } from "react-bootstrap";
 import { Helmet } from "react-helmet-async";
@@ -16,6 +23,9 @@ import {
 import { categoryOptions } from "../../lib/artwork";
 import ArtworkImage from "../ArtworkImage/ArtworkImage";
 import "./Works.css";
+const SketchbookCollection = lazy(
+  () => import("../Sketchbook/SketchbookCollection"),
+);
 const sessions = new Map<
   string,
   { page: GalleryPage; scroll: number; at: number }
@@ -24,6 +34,20 @@ export default function Works() {
   const { theme } = useTheme();
   const [params, setParams] = useSearchParams(),
     navigation = useNavigationType();
+  const bookView = params.get("view") === "sketchbook";
+  const bookOrder = params.get("bookOrder") === "newest" ? "newest" : "oldest";
+  function changeView(book: boolean) {
+    const next = new URLSearchParams(params);
+    if (book) next.set("view", "sketchbook");
+    else next.delete("view");
+    setParams(next);
+  }
+  function clearFilters() {
+    const next = new URLSearchParams();
+    if (bookView) next.set("view", "sketchbook");
+    if (bookOrder === "newest") next.set("bookOrder", "newest");
+    setParams(next);
+  }
   const rawCategory = params.get("category") || "";
   const oldMedium = match("categories", rawCategory)
     ? undefined
@@ -50,9 +74,9 @@ export default function Works() {
   const sentinel = useRef<HTMLDivElement>(null),
     busy = useRef(false),
     generation = useRef(0),
-    current = useRef({ key, page }),
+    current = useRef({ key, page, bookView }),
     restored = useRef(false);
-  current.current = { key, page };
+  current.current = { key, page, bookView };
   const readCatalog = useCallback(() => {
     setCatalogError(false);
     getCatalog()
@@ -63,7 +87,7 @@ export default function Works() {
   useEffect(() => {
     const save = () => {
       const c = current.current;
-      if (c.page.works.length)
+      if (!c.bookView && c.page.works.length)
         sessions.set(c.key, {
           page: c.page,
           scroll: window.scrollY,
@@ -115,6 +139,7 @@ export default function Works() {
     generation.current++;
     busy.current = false;
     setSelected(null);
+    if (bookView) return;
     setError("");
     const saved = sessions.get(key);
     if (navigation === "POP" && saved && Date.now() - saved.at < 120000) {
@@ -132,9 +157,10 @@ export default function Works() {
     return () => {
       generation.current = version + 1;
     };
-  }, [key, load, navigation]);
+  }, [key, load, navigation, bookView]);
   useEffect(() => {
     if (
+      bookView ||
       typeof IntersectionObserver === "undefined" ||
       !sentinel.current ||
       loading ||
@@ -157,7 +183,7 @@ export default function Works() {
     );
     observer.observe(sentinel.current);
     return () => observer.disconnect();
-  }, [page, loading, error, load]);
+  }, [page, loading, error, load, bookView]);
   function filter(name: string, value: string) {
     const next = new URLSearchParams(params);
     if (oldMedium && !match("categories", rawCategory)) {
@@ -194,6 +220,42 @@ export default function Works() {
         </h1>
         <p>Places, people and moments, captured one mark at a time.</p>
       </header>
+      <div className="gallery-view-switch">
+        <div
+          className="gallery-view-buttons"
+          role="group"
+          aria-label="Gallery view"
+        >
+          <button
+            type="button"
+            aria-pressed={!bookView}
+            onClick={() => changeView(false)}
+          >
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <rect x="2" y="2" width="6" height="6" />
+              <rect x="12" y="2" width="6" height="6" />
+              <rect x="2" y="12" width="6" height="6" />
+              <rect x="12" y="12" width="6" height="6" />
+            </svg>
+            Grid
+          </button>
+          <button
+            type="button"
+            aria-pressed={bookView}
+            onClick={() => changeView(true)}
+          >
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M10 4C7 2 4 2 2 3v14c3-1 5-1 8 1 3-2 5-2 8-1V3c-2-1-5-1-8 1Zm0 0v14" />
+            </svg>
+            Sketchbook
+          </button>
+        </div>
+        <p>
+          {bookView
+            ? "Turn through the years, one drawing at a time."
+            : "A collection of original works."}
+        </p>
+      </div>
       <div className="gallery-filters" aria-label="Artwork filters">
         <label htmlFor="works-category">
           <span className="gallery-filter-label">Category</span>
@@ -241,7 +303,7 @@ export default function Works() {
           </select>
         </label>
         {(category || year || medium) && (
-          <button type="button" onClick={() => setParams({})}>
+          <button type="button" onClick={clearFilters}>
             Clear filters
           </button>
         )}
@@ -253,70 +315,93 @@ export default function Works() {
         </p>
       )}
 
-      <p aria-live="polite">{page.works.length} works shown</p>
-      <div className="gallery-grid">
-        {page.works.map((work) => (
-          <button
-            className="gallery-card"
-            key={work.id}
-            onClick={() => setSelected(work)}
-            aria-label={"View " + work.title}
-          >
-            <div className="gallery-cover-frame">
-              <ArtworkImage image={getArtworkImage(work)} alt={work.title} />
-            </div>
-            <span className="gallery-caption">
-              <strong>{work.title}</strong>
-              <span>
-                {work.location || work.medium || work.category} · {work.year}
-              </span>
-            </span>
-          </button>
-        ))}
-      </div>
-      {loading && (
-        <div
-          className="gallery-grid"
-          aria-label="Loading artwork"
-          aria-busy="true"
-        >
-          {Array.from({ length: page.works.length ? 3 : 6 }, (_, i) => (
-            <div className="gallery-skeleton" key={i} />
-          ))}
-        </div>
-      )}
-      {error && (
-        <div role="alert" className="gallery-message">
-          {error} <Button onClick={() => load(page.cursor)}>Retry</Button>
-        </div>
-      )}
-      {!loading && !error && !page.works.length && (
-        <div className="gallery-message">
-          <h2>No works found</h2>
-          <p>Try another category or year.</p>
-          <Button onClick={() => setParams({})}>View all works</Button>
-        </div>
-      )}
-      <div ref={sentinel} className="gallery-more">
-        {page.more && page.works.length > 0 && (
-          <Button disabled={loading} onClick={() => load(page.cursor)}>
-            {loading ? "Loading…" : "Load more"}
-          </Button>
-        )}
-        {!page.more && page.works.length > 0 && (
-          <div
-            className="gallery-end"
-            data-testid="gallery-end"
-            aria-hidden="true"
-          >
-            <span />
-            <svg width="10" height="10" viewBox="0 0 10 10">
-              <path d="M5 1 9 5 5 9 1 5Z" />
-            </svg>
-            <span />
+      {bookView ? (
+        <Suspense fallback={<p role="status">Preparing the sketchbook…</p>}>
+          <SketchbookCollection
+            key={key}
+            order={bookOrder}
+            onOrderChange={(value) =>
+              filter("bookOrder", value === "newest" ? "newest" : "")
+            }
+            category={category}
+            year={year}
+            medium={medium}
+            onSelect={setSelected}
+            onGrid={() => changeView(false)}
+          />
+        </Suspense>
+      ) : (
+        <>
+          <p aria-live="polite">{page.works.length} works shown</p>
+          <div className="gallery-grid">
+            {page.works.map((work) => (
+              <button
+                className="gallery-card"
+                key={work.id}
+                onClick={() => setSelected(work)}
+                aria-label={"View " + work.title}
+              >
+                <div className="gallery-cover-frame">
+                  <ArtworkImage
+                    image={getArtworkImage(work)}
+                    alt={work.title}
+                  />
+                </div>
+                <span className="gallery-caption">
+                  <strong>{work.title}</strong>
+                  <span>
+                    {work.location || work.medium || work.category} ·{" "}
+                    {work.year}
+                  </span>
+                </span>
+              </button>
+            ))}
           </div>
-        )}
-      </div>
+          {loading && (
+            <div
+              className="gallery-grid"
+              aria-label="Loading artwork"
+              aria-busy="true"
+            >
+              {Array.from({ length: page.works.length ? 3 : 6 }, (_, i) => (
+                <div className="gallery-skeleton" key={i} />
+              ))}
+            </div>
+          )}
+          {error && (
+            <div role="alert" className="gallery-message">
+              {error} <Button onClick={() => load(page.cursor)}>Retry</Button>
+            </div>
+          )}
+          {!loading && !error && !page.works.length && (
+            <div className="gallery-message">
+              <h2>No works found</h2>
+              <p>Try another category or year.</p>
+              <Button onClick={clearFilters}>View all works</Button>
+            </div>
+          )}
+          <div ref={sentinel} className="gallery-more">
+            {page.more && page.works.length > 0 && (
+              <Button disabled={loading} onClick={() => load(page.cursor)}>
+                {loading ? "Loading…" : "Load more"}
+              </Button>
+            )}
+            {!page.more && page.works.length > 0 && (
+              <div
+                className="gallery-end"
+                data-testid="gallery-end"
+                aria-hidden="true"
+              >
+                <span />
+                <svg width="10" height="10" viewBox="0 0 10 10">
+                  <path d="M5 1 9 5 5 9 1 5Z" />
+                </svg>
+                <span />
+              </div>
+            )}
+          </div>
+        </>
+      )}
       <Modal
         dialogClassName="artwork-dialog"
         data-theme={theme}

@@ -237,3 +237,24 @@ export function getUrbanShowcase(): Promise<{
     return { works: (await getGalleryPage()).works, preview: true };
   });
 }
+
+// The book needs the complete chronology, not a reversed newest-first page.
+// Reuse the two-minute metadata cache; images still load only near the active page.
+export function getSketchbookWorks(
+  category = "",
+  year = "",
+  medium = "",
+): Promise<myWork[]> {
+  return legacyRecords().then((records) =>
+    records
+      .map(toWork)
+      .filter(
+        (work) =>
+          (!category ||
+            work.categoryKey ===
+              (match("categories", category)?.id || categoryKey(category))) &&
+          (!year || Number(work.year) === Number(year)) &&
+          (!medium || work.mediums?.includes(medium)),
+      ),
+  );
+}

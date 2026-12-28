@@ -35,3 +35,7 @@ See [multiple-image workflow and detail fields](docs/MULTI-IMAGE-WORKS.md). Run 
 ## Approved portfolio cleanup
 
 The approved content batch was applied: 28 active works with all 33 images retained. See [applied corrections and rollback workflow](docs/APPROVED-CONTENT-UPDATE.md) and [verification results](docs/approved-content-update-results.json). `npm.cmd run verify:approved-content` checks the applied plan against Firebase and the production preview.
+
+### Interactive artwork sketchbook
+
+Works now includes a Grid / Sketchbook toggle. The Three.js book opens from a branded cover, presents works oldest first, adapts its orientation, and supports animated page turns, contextual facing-page notes, subtle edge blending and optional paper sounds. See [Sketchbook implementation and verification](docs/SKETCHBOOK.md).
