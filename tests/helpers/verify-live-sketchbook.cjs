@@ -103,8 +103,87 @@ module.exports = async function verifyLive({ page }) {
     works[works.length - 1].year,
   );
   expect(errors).toEqual([]);
+  console.log("Checking newest-first live collection");
+  await page.getByRole("button", { name: "Sketchbook", exact: true }).click();
+  await page
+    .getByRole("combobox", { name: "Sketchbook order" })
+    .selectOption("newest");
+  await expect(canvas).toHaveAttribute("data-cover-side", "back", {
+    timeout: 20000,
+  });
+  const reverseWorks = [];
+  for (let n = 1; n <= works.length; n++) {
+    await expect(canvas).toHaveAttribute("data-page", String(n), {
+      timeout: 30000,
+    });
+    await expect(stage).toHaveAttribute("data-phase", "idle");
+    const title = await page.locator(".sketchbook-caption button").innerText();
+    expect(title).toBe(works[works.length - n].title);
+    const photo = page.locator(".sketchbook-print-image img");
+    await expect(photo).toHaveCount(1);
+    await expect
+      .poll(() => photo.evaluate((img) => img.complete && img.naturalWidth > 0))
+      .toBe(true);
+    const fit = await photo.evaluate((img) => {
+      const r = img.getBoundingClientRect(),
+        b = img.closest(".sketchbook-stage").getBoundingClientRect();
+      return {
+        inside:
+          r.left >= b.left &&
+          r.right <= b.right &&
+          r.top >= b.top &&
+          r.bottom <= b.bottom,
+        ratio: parseFloat(img.style.width) / parseFloat(img.style.height),
+        natural: img.naturalWidth / img.naturalHeight,
+      };
+    });
+    expect(fit.inside).toBe(true);
+    expect(fit.ratio).toBeCloseTo(fit.natural, 3);
+    await expect(page.locator(".sketchbook-print-number")).toHaveText(
+      String(works.length - n + 1).padStart(2, "0"),
+    );
+    reverseWorks.push(title);
+    if (n < works.length)
+      await page.getByRole("button", { name: "Next sketchbook page" }).click();
+  }
+  await expect(
+    page.getByRole("button", { name: "Next sketchbook page" }),
+  ).toBeDisabled();
+  await page.locator("#works-category").selectOption("portraits");
+  await expect(page).toHaveURL(/bookOrder=newest/);
+  await expect(canvas).toHaveAttribute("data-cover-side", "back", {
+    timeout: 20000,
+  });
+  await expect(canvas).toHaveAttribute("data-page", "1");
+  await expect(stage).toHaveAttribute("data-phase", "idle");
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(page).toHaveURL(/bookOrder=newest/);
+  await expect(canvas).toHaveAttribute("data-cover-side", "back", {
+    timeout: 20000,
+  });
+  await expect(canvas).toHaveAttribute("data-page", "1");
+  await expect(stage).toHaveAttribute("data-phase", "idle");
+  await page
+    .getByRole("combobox", { name: "Sketchbook order" })
+    .selectOption("oldest");
+  await expect(canvas).toHaveAttribute("data-cover-side", "front", {
+    timeout: 20000,
+  });
+  await expect(canvas).toHaveAttribute("data-page", "1");
+  await expect(stage).toHaveAttribute("data-phase", "idle");
+  await expect(page.locator(".sketchbook-caption button")).toHaveText(
+    works[0].title,
+  );
+  await page.getByRole("button", { name: "Grid", exact: true }).click();
+  await expect(page.locator(".gallery-card").first()).toBeVisible();
+  expect(await page.locator(".sketchbook-canvas").count()).toBe(0);
+  expect(errors).toEqual([]);
   const report = {
     passed: true,
+    reverseWorksLoaded: reverseWorks.length,
+    newestFirst: true,
+    backCoverEntry: true,
+    reverseOrderPreservedThroughFilters: true,
     worksLoaded: works.length,
     order: "Oldest first",
     coverImagesOnly: true,

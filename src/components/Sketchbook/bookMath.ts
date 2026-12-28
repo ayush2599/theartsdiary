@@ -38,3 +38,9 @@ export function leafPoint(u: number, v: number, progress: number) {
       Math.sin(u * Math.PI) * Math.sin(progress * Math.PI) * 0.12,
   };
 }
+
+export type ReadingOrder = "oldest" | "newest";
+export function readingSequence(works: myWork[], order: ReadingOrder) {
+  const sequence = oldestFirst(works);
+  return order === "newest" ? sequence.reverse() : sequence;
+}

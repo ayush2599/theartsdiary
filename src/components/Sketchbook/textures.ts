@@ -62,6 +62,7 @@ export function pageUnderlay(
   work: myWork,
   direction: Orientation,
   index: number,
+  reversed = false,
 ) {
   const { canvas, ctx } = paper(),
     { width, height } = upright(ctx, direction);
@@ -118,6 +119,7 @@ export function titleTexture(
   work: myWork | undefined,
   direction: Orientation,
   total: number,
+  reversed = false,
 ) {
   const { canvas, ctx } = paper(),
     { width, height } = upright(ctx, direction),
@@ -198,7 +200,10 @@ export function titleTexture(
   );
   return canvasTexture(canvas);
 }
-export function coverTexture(logo?: HTMLImageElement) {
+export function coverTexture(
+  logo?: HTMLImageElement,
+  side: "front" | "back" = "front",
+) {
   const canvas = document.createElement("canvas");
   canvas.width = W;
   canvas.height = H;
@@ -219,9 +224,30 @@ export function coverTexture(logo?: HTMLImageElement) {
   ctx.strokeStyle = "rgba(188,167,125,.35)";
   ctx.strokeRect(76, 76, W - 152, H - 152);
   ctx.fillStyle = "rgba(0,0,0,.2)";
-  ctx.fillRect(0, 0, 26, H);
+  ctx.fillRect(side === "back" ? W - 26 : 0, 0, 26, H);
   ctx.fillStyle = "rgba(255,255,255,.04)";
-  ctx.fillRect(34, 0, 4, H);
+  ctx.fillRect(side === "back" ? W - 38 : 34, 0, 4, H);
+  if (side === "back") {
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#dfd1af";
+    if (logo) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(W / 2, 720, 90, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.clip();
+      ctx.drawImage(logo, W / 2 - 90, 630, 180, 180);
+      ctx.restore();
+    }
+    ctx.font = "42px Georgia";
+    ctx.fillText("The Arts Diary", W / 2, 925);
+    ctx.fillStyle = "#aab29d";
+    ctx.font = "italic 25px Georgia";
+    ctx.fillText("Every page, a moment remembered.", W / 2, 985);
+    ctx.font = "18px Arial";
+    ctx.fillText("A Y U S H   K A R N", W / 2, 1430);
+    return canvasTexture(canvas);
+  }
   if (logo) {
     ctx.save();
     ctx.beginPath();

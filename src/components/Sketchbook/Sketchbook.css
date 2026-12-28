@@ -460,3 +460,39 @@
     ),
     linear-gradient(0deg, #f5f0e5, transparent 2.5%, transparent 97.5%, #f5f0e5);
 }
+
+/* Use the exact same field styling as Category, Medium and Year. */
+.sketchbook-order-filters.gallery-filters {
+  display: block;
+  flex: none;
+  width: 210px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.sketchbook-order-filters.gallery-filters label {
+  width: 100%;
+  min-width: 0;
+}
+.sketchbook-order-filters select:disabled {
+  opacity: 0.5;
+}
+.sketchbook[data-reading-order="newest"] .sketchbook-controls {
+  flex-direction: row-reverse;
+}
+.sketchbook-print.is-reverse:after {
+  background: linear-gradient(270deg, #39281825, transparent 8%);
+}
+.sketchbook-print-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+@media (max-width: 650px) {
+  .sketchbook-heading {
+    gap: 12px;
+  }
+  .sketchbook-order-filters.gallery-filters {
+    width: 155px;
+  }
+}

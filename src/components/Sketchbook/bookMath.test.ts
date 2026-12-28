@@ -1,4 +1,10 @@
-import { contain, leafPoint, oldestFirst, orientation } from "./bookMath";
+import {
+  readingSequence,
+  contain,
+  leafPoint,
+  oldestFirst,
+  orientation,
+} from "./bookMath";
 import { myWork } from "../../interface/myWork";
 test("a portrait, landscape or square is given a stable book orientation", () => {
   expect(orientation(900, 1400)).toBe("portrait");
@@ -33,4 +39,13 @@ test("the turn stays bound at the spine, lifts in the middle, and lands flat on 
   expect(leafPoint(1, 0.5, 0).x).toBeCloseTo(3);
   expect(leafPoint(1, 0.5, 1).x).toBeCloseTo(-3);
   expect(leafPoint(1, 0.5, 1).z).toBeCloseTo(0.095);
+});
+
+test("newest reading reverses the complete chronology without mutating its source", () => {
+  const works = [
+    { id: "a", year: 2018 },
+    { id: "b", year: 2024 },
+  ] as myWork[];
+  expect(readingSequence(works, "newest").map((w) => w.id)).toEqual(["b", "a"]);
+  expect(works[0].id).toBe("a");
 });

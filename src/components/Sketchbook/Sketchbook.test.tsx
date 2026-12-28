@@ -12,6 +12,8 @@ let scene: any;
 beforeEach(() => {
   scene = {
     turn: jest.fn().mockResolvedValue(undefined),
+    setReadingOrder: jest.fn().mockResolvedValue(undefined),
+    orientation: "portrait",
     close: jest.fn().mockResolvedValue(undefined),
     preload: jest.fn(),
     dispose: jest.fn(),
@@ -83,4 +85,71 @@ test("unsupported WebGL offers retry and the grid remains available", async () =
   expect(screen.getByRole("status")).toHaveTextContent(/unavailable/);
   fireEvent.click(screen.getByRole("button", { name: "Back to grid" }));
   expect(onGrid).toHaveBeenCalled();
+});
+
+test("newest first turns to the back before opening the latest artwork and reads toward older works", async () => {
+  const onOrderChange = jest.fn();
+  render(
+    <Sketchbook
+      works={works}
+      onSelect={jest.fn()}
+      onGrid={jest.fn()}
+      onOrderChange={onOrderChange}
+    />,
+  );
+  fireEvent.change(screen.getByRole("combobox", { name: "Sketchbook order" }), {
+    target: { value: "newest" },
+  });
+  await screen.findByRole("button", { name: /Open sky/ });
+  expect(scene.setReadingOrder).toHaveBeenCalledWith(
+    true,
+    expect.any(Function),
+  );
+  expect(scene.turn).toHaveBeenCalledWith(works[1], 0, 2, expect.any(Function));
+  expect(scene.setReadingOrder.mock.invocationCallOrder[0]).toBeLessThan(
+    scene.turn.mock.invocationCallOrder[0],
+  );
+  expect(onOrderChange).toHaveBeenCalledWith("newest");
+  fireEvent.click(screen.getByRole("button", { name: "Next sketchbook page" }));
+  await screen.findByRole("button", { name: /First marks/ });
+  expect(scene.turn).toHaveBeenLastCalledWith(
+    works[0],
+    1,
+    2,
+    expect.any(Function),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Close sketchbook" }));
+  await screen.findByText("Begin with the latest pages.");
+  expect(
+    screen.getByRole("combobox", { name: "Sketchbook order" }),
+  ).toHaveValue("newest");
+  fireEvent.click(screen.getByRole("button", { name: "Open the sketchbook" }));
+  await screen.findByRole("button", { name: /Open sky/ });
+  expect(scene.setReadingOrder).toHaveBeenCalledTimes(1);
+  fireEvent.change(screen.getByRole("combobox", { name: "Sketchbook order" }), {
+    target: { value: "oldest" },
+  });
+  await screen.findByRole("button", { name: /First marks/ });
+  expect(scene.setReadingOrder).toHaveBeenLastCalledWith(
+    false,
+    expect.any(Function),
+  );
+});
+test("a requested newest edition opens in reverse without rewriting the external choice", async () => {
+  const notify = jest.fn();
+  render(
+    <Sketchbook
+      works={works}
+      onSelect={jest.fn()}
+      onGrid={jest.fn()}
+      requestedOrder="newest"
+      onOrderChange={notify}
+    />,
+  );
+  await screen.findByRole("button", { name: /Open sky/ });
+  expect(notify).not.toHaveBeenCalled();
+  expect(scene.setReadingOrder).toHaveBeenCalledWith(
+    true,
+    expect.any(Function),
+  );
 });

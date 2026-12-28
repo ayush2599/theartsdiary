@@ -7,7 +7,13 @@ import { getArtworkImage } from "../../lib/artworkImages";
 import { pageUnderlay, coverTexture, titleTexture } from "./textures";
 import { ease, leafPoint, orientation, Orientation } from "./bookMath";
 
-type Phase = "loading-image" | "rotating" | "turning" | "opening" | "closing";
+type Phase =
+  | "loading-image"
+  | "rotating"
+  | "turning"
+  | "opening"
+  | "closing"
+  | "flipping-book";
 const WIDTH = 3,
   HEIGHT = 4.1;
 export class SketchbookScene {
@@ -19,7 +25,17 @@ export class SketchbookScene {
   private rightPrint: PrintedPage | null = null;
   private turningPrint: PrintedPage | null = null;
   private camera = new THREE.OrthographicCamera(-5, 5, 4, -4, 0.1, 50);
+  private display = new THREE.Group();
+  private printDisplay = new THREE.Group();
   private book = new THREE.Group();
+  private reversed = false;
+  private flipProgress = 0;
+  private flipCount = 0;
+  private logo: HTMLImageElement | undefined;
+  private physicalBack: THREE.Mesh<
+    THREE.PlaneGeometry,
+    THREE.MeshBasicMaterial
+  >;
   private cover = new THREE.Group();
   private left: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
   private right: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
@@ -68,7 +84,8 @@ export class SketchbookScene {
     this.printRenderer.domElement.className = "sketchbook-print-layer";
     this.printRenderer.domElement.setAttribute("aria-hidden", "true");
     this.host.appendChild(this.printRenderer.domElement);
-    this.printScene.add(this.printBook);
+    this.printScene.add(this.printDisplay);
+    this.printDisplay.add(this.printBook);
     this.onLost = (event) => {
       event.preventDefault();
       if (!this.disposed) onUnavailable();
@@ -96,7 +113,10 @@ export class SketchbookScene {
     floor.position.z = -0.39;
     floor.receiveShadow = true;
     this.scene.add(floor);
-    this.scene.add(this.book);
+    this.scene.add(this.display);
+    this.display.position.x = 1.5;
+    this.display.add(this.book);
+    this.book.position.x = -1.5;
     this.book.rotation.x = -0.075;
     const board = new THREE.MeshStandardMaterial({
       color: 0x33443d,
@@ -119,6 +139,15 @@ export class SketchbookScene {
       return mesh;
     };
     this.rightBoard = box(3.13, 4.24, 0.09, 1.5, -0.25, board, this.book);
+    this.physicalBack = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.13, 4.24),
+      new THREE.MeshBasicMaterial({
+        side: THREE.BackSide,
+        map: this.track(coverTexture(undefined, "back"), true),
+      }),
+    );
+    this.physicalBack.position.z = -0.046;
+    this.rightBoard.add(this.physicalBack);
     this.book.add(this.rightPaper.group, this.leftStack);
     this.leftBoard = box(3.13, 4.24, 0.075, -1.5, -0.25, board, this.leftStack);
     this.leftStack.add(this.leftPaper.group);
@@ -177,7 +206,14 @@ export class SketchbookScene {
     this.loadImage("/assets/logo.png")
       .then((logo) => {
         if (this.disposed) return;
-        this.coverFace.material.map = this.track(coverTexture(logo));
+        this.logo = logo;
+        this.coverFace.material.map = this.track(
+          coverTexture(logo, this.reversed ? "back" : "front"),
+        );
+        this.physicalBack.material.map = this.track(
+          coverTexture(logo, this.reversed ? "front" : "back"),
+          !this.reversed,
+        );
         this.collect();
         this.render();
       })
@@ -191,7 +227,11 @@ export class SketchbookScene {
     this.leftBoard.position.z =
       0.031 - this.leftPaper.group.userData.depth - 0.0375;
   }
-  private track(texture: THREE.Texture) {
+  private track(texture: THREE.Texture, mirror = this.reversed) {
+    if (mirror) {
+      texture.repeat.x = -1;
+      texture.offset.x = 1;
+    }
     this.textures.add(texture);
     return texture;
   }
@@ -273,8 +313,18 @@ export class SketchbookScene {
   private render() {
     if (!this.disposed) {
       this.left.visible = this.width >= 650 && this.opening > 0.01;
-      this.leftStack.visible = this.width >= 650 && this.opening > 0.01;
+      this.leftStack.visible =
+        this.opening > 0.01 && (this.reversed || this.width >= 650);
+      this.right.visible = !this.reversed || this.opening > 0.01;
+      const bindingSideVisible =
+        !this.reversed || this.width >= 650 || this.opening <= 0.01;
+      this.rightBoard.visible = bindingSideVisible;
+      this.rightPaper.group.visible = bindingSideVisible;
       this.renderer.render(this.scene, this.camera);
+      this.printDisplay.position.copy(this.display.position);
+      this.printDisplay.rotation.copy(this.display.rotation);
+      this.printBook.position.copy(this.book.position);
+      this.printBook.scale.copy(this.book.scale);
       this.printBook.rotation.copy(this.book.rotation);
       this.printRenderer.render(this.printScene, this.camera);
     }
@@ -285,8 +335,14 @@ export class SketchbookScene {
       cos = Math.abs(Math.cos(this.angle));
     const closed = 1 - this.opening;
     const focus = compact ? 1 : closed;
-    const centerX = 1.5 * focus * Math.cos(this.angle),
-      centerY = 1.5 * focus * Math.sin(this.angle);
+    const spine = this.reversed ? 3 : 0;
+    const offset = this.reversed
+      ? compact
+        ? -1.5 + 3 * ease(Math.min(1, this.opening / 0.65))
+        : -1.5 * closed
+      : 1.5 * focus;
+    const centerX = spine + offset * Math.cos(this.angle),
+      centerY = offset * Math.sin(this.angle);
     const spanX = (compact ? 3.55 : 6.55) * this.opening + 3.65 * closed;
     const spanY = 4.65;
     const x = spanX * cos + spanY * sin,
@@ -297,10 +353,15 @@ export class SketchbookScene {
     this.camera.right = (viewH * aspect) / 2;
     this.camera.top = viewH / 2;
     this.camera.bottom = -viewH / 2;
-    this.camera.position.set(centerX, centerY - 1.1, 12);
-    this.camera.lookAt(centerX, centerY, 0);
+    this.camera.position.set(
+      centerX,
+      centerY - 1.1,
+      12 + this.display.position.z,
+    );
+    this.camera.lookAt(centerX, centerY, this.display.position.z);
     this.camera.updateProjectionMatrix();
-    this.book.rotation.z = this.angle - 0.012;
+    this.book.rotation.x = this.reversed ? 0.075 : -0.075;
+    this.book.rotation.z = this.angle + (this.reversed ? 0.012 : -0.012);
   }
   private resize() {
     if (this.disposed) return;
@@ -365,6 +426,41 @@ export class SketchbookScene {
       mesh.geometry.computeVertexNormals();
     });
   }
+  private poseCoverFlip(progress: number) {
+    this.flipProgress = progress;
+    this.display.rotation.y = Math.PI * progress;
+    this.display.position.z = Math.sin(Math.PI * progress) * 1.9;
+  }
+  async setReadingOrder(reversed: boolean, onPhase: (phase: Phase) => void) {
+    if (this.reversed === reversed || this.disposed) return;
+    if (this.current >= 0) await this.close(onPhase);
+    if (this.disposed) return;
+    this.physicalBack.material.map = this.track(
+      coverTexture(this.logo, this.reversed ? "front" : "back"),
+      !this.reversed,
+    );
+    onPhase("flipping-book");
+    await this.animate(1200, (t) => this.poseCoverFlip(t));
+    if (this.disposed) return;
+    this.reversed = reversed;
+    this.flipCount++;
+    this.display.rotation.y = 0;
+    this.display.position.z = 0;
+    this.book.position.x = reversed ? 1.5 : -1.5;
+    this.book.scale.x = reversed ? -1 : 1;
+    this.right.position.set(reversed ? -3 : 0, 0, reversed ? 0.04 : 0.064);
+    this.left.position.set(reversed ? 3 : 0, 0, reversed ? 0.064 : 0.04);
+    this.coverFace.material.map = this.track(
+      coverTexture(this.logo, reversed ? "back" : "front"),
+    );
+    this.balancePaper(0.04);
+    this.host.dataset.readingDirection = reversed ? "reverse" : "forward";
+    this.host.dataset.coverSide = reversed ? "back" : "front";
+    this.host.dataset.page = reversed ? "back-cover" : "cover";
+    this.collect();
+    this.frameCamera();
+    this.render();
+  }
   async turn(
     work: myWork,
     index: number,
@@ -377,7 +473,8 @@ export class SketchbookScene {
     const direction = orientation(image.naturalWidth, image.naturalHeight),
       target = direction === "landscape" ? -Math.PI / 2 : 0;
     this.host.dataset.orientation = direction;
-    const texture = this.track(pageUnderlay(work, direction, index));
+    const printedIndex = this.reversed ? total - 1 - index : index;
+    const texture = this.track(pageUnderlay(work, direction, printedIndex));
     if (Math.abs(target - this.angle) > 0.01) {
       onPhase("rotating");
       const from = this.angle;
@@ -395,12 +492,23 @@ export class SketchbookScene {
       const balance = oldBalance + (newBalance - oldBalance) * t;
       this.balancePaper(balance);
     };
-    const nextPrint = new PrintedPage(work, image, direction, index);
+    const nextPrint = new PrintedPage(
+      work,
+      image,
+      direction,
+      printedIndex,
+      false,
+      this.reversed,
+    );
+    if (this.reversed) nextPrint.group.position.set(-3, 0, -0.024);
     if (this.current < 0) {
       this.rightPrint?.dispose();
       this.rightPrint = nextPrint;
       this.rightPrint.group.visible = true;
-      this.rightPrint.reveal(1);
+      if (this.reversed) {
+        this.rightPrint.reveal(0);
+        this.rightPrint.opacity(0);
+      } else this.rightPrint.reveal(1);
       this.printBook.add(this.rightPrint.group);
       this.right.material.map = texture;
       this.left.material.map = this.track(titleTexture(work, direction, total));
@@ -411,10 +519,63 @@ export class SketchbookScene {
         this.cover.rotation.y = -Math.PI * t;
         this.opening = t;
         updatePaper(t);
-        if (this.rightPrint)
-          this.rightPrint.reveal(Math.max(0, Math.cos(Math.PI * t)));
+        if (this.rightPrint) {
+          if (this.reversed) this.rightPrint.opacity((t - 0.72) / 0.28);
+          else this.rightPrint.reveal(Math.max(0, Math.cos(Math.PI * t)));
+        }
       });
       this.cover.visible = false;
+    } else if (this.reversed) {
+      const advance = index > this.current;
+      const oldNotes = this.left.material.map!,
+        oldArtwork = this.right.material.map!;
+      const notes = this.track(titleTexture(work, direction, total));
+      const movingWork = advance ? work : this.activeWork!,
+        movingImage = advance ? image : this.activeImage!;
+      const movingOrientation = advance ? direction : this.activeOrientation;
+      const movingIndex = advance
+        ? printedIndex
+        : this.total - 1 - this.current;
+      this.turningPrint = new PrintedPage(
+        movingWork,
+        movingImage,
+        movingOrientation,
+        movingIndex,
+        true,
+        true,
+        (advance ? oldNotes : notes).image as HTMLCanvasElement,
+      );
+      this.printBook.add(this.turningPrint.group);
+      this.leaf.material.map = advance ? oldNotes : notes;
+      this.back.material.map = advance ? texture : oldArtwork;
+      this.leaf.visible = true;
+      this.back.visible = true;
+      if (advance) this.left.material.map = notes;
+      else {
+        this.rightPrint?.dispose();
+        this.rightPrint = nextPrint;
+        this.printBook.add(nextPrint.group);
+        this.right.material.map = texture;
+      }
+      this.bend(advance ? 0 : 1);
+      onPhase("turning");
+      await this.animate(950, (t) => {
+        this.bend(advance ? t : 1 - t);
+        updatePaper(t);
+      });
+      this.turningPrint.dispose();
+      this.turningPrint = null;
+      if (advance) {
+        this.rightPrint?.dispose();
+        this.rightPrint = nextPrint;
+        this.printBook.add(nextPrint.group);
+      }
+      this.right.material.map = texture;
+      this.left.material.map = notes;
+      this.leaf.visible = false;
+      this.back.visible = false;
+      this.leaf.material.map = null;
+      this.back.material.map = null;
     } else {
       const forward = index > this.current;
       const outgoing = this.right.material.map;
@@ -428,8 +589,13 @@ export class SketchbookScene {
         forward ? outgoingWork : work,
         forward ? outgoingImage : image,
         forward ? this.activeOrientation : direction,
-        forward ? this.current : index,
+        forward
+          ? this.reversed
+            ? this.total - 1 - this.current
+            : this.current
+          : printedIndex,
         true,
+        this.reversed,
       );
       this.printBook.add(this.turningPrint.group);
       if (forward) {
@@ -497,13 +663,14 @@ export class SketchbookScene {
       this.opening = 1 - t;
       this.cover.rotation.y = -Math.PI * (1 - t);
       if (this.rightPrint) {
-        this.rightPrint.reveal(Math.max(0, Math.cos(Math.PI * (1 - t))));
+        if (this.reversed) this.rightPrint.opacity(1 - t * 2.5);
+        else this.rightPrint.reveal(Math.max(0, Math.cos(Math.PI * (1 - t))));
         this.rightPrint.group.visible = t < 1;
       }
     });
     this.current = -1;
     this.host.dataset.orientation = "portrait";
-    this.host.dataset.page = "cover";
+    this.host.dataset.page = this.reversed ? "back-cover" : "cover";
     this.collect();
     this.render();
   }
@@ -537,6 +704,16 @@ export class SketchbookScene {
     };
     return {
       page: this.current,
+      reversed: this.reversed,
+      chronologicalPage:
+        this.current < 0
+          ? null
+          : this.reversed
+            ? this.total - this.current
+            : this.current + 1,
+      coverSide: this.reversed ? "back" : "front",
+      coverFlipProgress: this.flipProgress,
+      coverFlips: this.flipCount,
       paperStacks: {
         left: this.leftPaper.group.userData,
         right: this.rightPaper.group.userData,

@@ -14,6 +14,7 @@ jest.mock("../Sketchbook/SketchbookCollection", () => ({
     <div data-testid="sketchbook-props">
       {JSON.stringify({
         category: props.category,
+        order: props.order,
         year: props.year,
         medium: props.medium,
       })}
@@ -219,4 +220,20 @@ test("view toggle preserves filters, avoids grid fetching in book mode, and clea
   fireEvent.click(screen.getByRole("button", { name: "Grid" }));
   await screen.findByText("Sketch toggle");
   expect(getGalleryPage).toHaveBeenCalledWith("", "", null, "");
+});
+
+test("clearing artwork filters retains the newest-first sketchbook preference", async () => {
+  mount("/works?view=sketchbook&bookOrder=newest&category=portraits");
+  expect(await screen.findByTestId("sketchbook-props")).toHaveTextContent(
+    '"order":"newest"',
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+  await waitFor(() =>
+    expect(screen.getByTestId("sketchbook-props")).toHaveTextContent(
+      '"category":""',
+    ),
+  );
+  expect(screen.getByTestId("sketchbook-props")).toHaveTextContent(
+    '"order":"newest"',
+  );
 });

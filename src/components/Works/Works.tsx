@@ -35,6 +35,7 @@ export default function Works() {
   const [params, setParams] = useSearchParams(),
     navigation = useNavigationType();
   const bookView = params.get("view") === "sketchbook";
+  const bookOrder = params.get("bookOrder") === "newest" ? "newest" : "oldest";
   function changeView(book: boolean) {
     const next = new URLSearchParams(params);
     if (book) next.set("view", "sketchbook");
@@ -42,7 +43,10 @@ export default function Works() {
     setParams(next);
   }
   function clearFilters() {
-    setParams(bookView ? { view: "sketchbook" } : {});
+    const next = new URLSearchParams();
+    if (bookView) next.set("view", "sketchbook");
+    if (bookOrder === "newest") next.set("bookOrder", "newest");
+    setParams(next);
   }
   const rawCategory = params.get("category") || "";
   const oldMedium = match("categories", rawCategory)
@@ -315,6 +319,10 @@ export default function Works() {
         <Suspense fallback={<p role="status">Preparing the sketchbook…</p>}>
           <SketchbookCollection
             key={key}
+            order={bookOrder}
+            onOrderChange={(value) =>
+              filter("bookOrder", value === "newest" ? "newest" : "")
+            }
             category={category}
             year={year}
             medium={medium}

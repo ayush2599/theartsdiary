@@ -11,15 +11,19 @@ const PIXELS = 1200,
 export class PrintedPage {
   readonly group = new THREE.Group();
   private objects: CSS3DObject[] = [];
+  private faces: { notes: HTMLElement; art: HTMLElement }[] = [];
+  private notesVisible: boolean | undefined;
   constructor(
     work: myWork,
     image: HTMLImageElement,
     direction: Orientation,
     index: number,
     curved = false,
+    reversed = false,
+    frontNotes?: HTMLCanvasElement,
   ) {
     const page = document.createElement("div");
-    page.className = "sketchbook-print";
+    page.className = "sketchbook-print" + (reversed ? " is-reverse" : "");
     page.style.width = PIXELS + "px";
     page.style.height = HEIGHT + "px";
     const content = document.createElement("div");
@@ -61,11 +65,29 @@ export class PrintedPage {
     page.appendChild(content);
     if (!curved) {
       const object = new CSS3DObject(page);
-      object.scale.setScalar(3 / PIXELS);
+      object.scale.set(
+        ((reversed ? -1 : 1) * 3) / PIXELS,
+        3 / PIXELS,
+        3 / PIXELS,
+      );
       object.position.set(1.5, 0, 0.083);
       this.group.add(object);
       this.objects.push(object);
-    } else
+    } else {
+      let notesPage: HTMLElement | undefined;
+      if (frontNotes) {
+        notesPage = document.createElement("div");
+        notesPage.className = "sketchbook-print";
+        notesPage.style.width = PIXELS + "px";
+        notesPage.style.height = HEIGHT + "px";
+        const image = document.createElement("img");
+        image.src = frontNotes.toDataURL("image/png");
+        image.alt = "";
+        image.style.width = PIXELS + "px";
+        image.style.height = HEIGHT + "px";
+        image.style.maxWidth = "none";
+        notesPage.appendChild(image);
+      }
       for (let n = 0; n < SEGMENTS; n++) {
         const strip = document.createElement("div");
         strip.className = "sketchbook-print-strip";
@@ -74,13 +96,39 @@ export class PrintedPage {
         const copy = page.cloneNode(true) as HTMLDivElement;
         copy.style.position = "absolute";
         copy.style.left = -((n * PIXELS) / SEGMENTS) + "px";
-        strip.appendChild(copy);
+        if (notesPage) {
+          const art = document.createElement("div"),
+            notes = document.createElement("div");
+          art.className = notes.className = "sketchbook-print-face";
+          art.appendChild(copy);
+          const note = notesPage.cloneNode(true) as HTMLDivElement;
+          note.style.position = "absolute";
+          note.style.left = -(((SEGMENTS - 1 - n) * PIXELS) / SEGMENTS) + "px";
+          notes.appendChild(note);
+          strip.append(notes, art);
+          this.faces.push({ notes, art });
+        } else {
+          copy.style.left =
+            -(((reversed ? SEGMENTS - 1 - n : n) * PIXELS) / SEGMENTS) + "px";
+          strip.appendChild(copy);
+        }
         const object = new CSS3DObject(strip);
-        object.scale.setScalar(3 / PIXELS);
+        object.scale.set(
+          ((reversed ? -1 : 1) * 3) / PIXELS,
+          3 / PIXELS,
+          3 / PIXELS,
+        );
         this.group.add(object);
         this.objects.push(object);
       }
+    }
   }
+  opacity(amount: number) {
+    this.objects.forEach((object) => {
+      object.element.style.opacity = String(Math.max(0, Math.min(1, amount)));
+    });
+  }
+
   reveal(covered: number) {
     this.objects.forEach((object) => {
       object.element.style.clipPath =
@@ -88,11 +136,21 @@ export class PrintedPage {
     });
   }
   bend(progress: number) {
+    const showNotes = progress < 0.5;
+    if (this.faces.length && showNotes !== this.notesVisible) {
+      this.faces.forEach((face) => {
+        face.notes.style.display = showNotes ? "block" : "none";
+        face.art.style.display = showNotes ? "none" : "block";
+      });
+      this.notesVisible = showNotes;
+    }
     this.objects.forEach((object, n) => {
       const u = (n + 0.5) / SEGMENTS,
         p = leafPoint(u, 0.5, progress),
         a = leafPoint(u - 0.0001, 0.5, progress),
         b = leafPoint(u + 0.0001, 0.5, progress);
+      if (this.faces.length)
+        object.scale.x = ((showNotes ? -1 : 1) * 3) / PIXELS;
       object.position.set(p.x, p.y, p.z + 0.004);
       object.rotation.y = -Math.atan2(b.z - a.z, b.x - a.x);
     });
@@ -101,5 +159,6 @@ export class PrintedPage {
     this.group.removeFromParent();
     this.objects.forEach((object) => object.element.remove());
     this.objects = [];
+    this.faces = [];
   }
 }

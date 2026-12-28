@@ -97,7 +97,7 @@ async function main() {
   });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const url = "http://127.0.0.1:" + server.address().port;
-  let browser;
+  let browser, browserServer;
   const report = {
     passed: false,
     checks: [],
@@ -106,11 +106,12 @@ async function main() {
     remoteWrites: 0,
   };
   try {
-    browser = await chromium.launch({
+    browserServer = await chromium.launchServer({
       channel: "chromium",
       headless: true,
       args: ["--enable-unsafe-swiftshader"],
     });
+    browser = await chromium.connect(browserServer.wsEndpoint());
     for (const mobile of [false, true]) {
       const context = await browser.newContext({
         viewport: mobile
@@ -140,6 +141,55 @@ async function main() {
         report.screenshots.push(file);
       };
       await capture("cover");
+      const matchingFilter = await page.evaluate(() => {
+        const actual = document
+            .querySelector("#sketchbook-reading-order")
+            .closest("label"),
+          parent = document.createElement("div");
+        parent.className = "gallery-filters";
+        parent.style.display = "none";
+        const reference = document.createElement("label"),
+          span = document.createElement("span"),
+          select = document.createElement("select");
+        span.className = "gallery-filter-label";
+        span.textContent = "Category";
+        reference.append(span, select);
+        parent.appendChild(reference);
+        actual.closest("[data-theme]").appendChild(parent);
+        const fields = [
+          "backgroundColor",
+          "borderTopLeftRadius",
+          "borderTopRightRadius",
+          "borderBottomLeftRadius",
+          "borderBottomRightRadius",
+          "paddingTop",
+          "paddingRight",
+        ];
+        const a = getComputedStyle(actual),
+          b = getComputedStyle(reference),
+          input = getComputedStyle(actual.querySelector("select")),
+          baseline = getComputedStyle(select);
+        const equal =
+          fields.every((key) => a[key] === b[key]) &&
+          input.fontFamily === baseline.fontFamily &&
+          input.backgroundColor === baseline.backgroundColor;
+        parent.remove();
+        return equal;
+      });
+      assert.equal(
+        matchingFilter,
+        true,
+        "Reading order uses shared gallery filter styling",
+      );
+      const filterShot =
+        "docs/screenshots/sketchbook-filter-" +
+        (mobile ? "mobile" : "desktop") +
+        ".png";
+      await page
+        .locator(".sketchbook-heading")
+        .screenshot({ path: path.join(root, filterShot) });
+      report.screenshots.push(filterShot);
+
       await page
         .getByRole("button", { name: "Open the sketchbook", exact: true })
         .click();
@@ -333,6 +383,107 @@ async function main() {
         .getByRole("button", { name: "Open the sketchbook", exact: true })
         .click();
       await settled(1);
+      // Reverse reading must be a back-cover entry, not just a reversed list.
+      await page.evaluate(() => {
+        window.__coverSamples = [];
+      });
+      const order = page.getByRole("combobox", { name: "Sketchbook order" });
+      await order.selectOption("newest");
+      await expect(order).toBeDisabled();
+      await expect(canvas).toHaveAttribute("data-cover-side", "back", {
+        timeout: 20000,
+      });
+      await settled(1);
+      await expect(page.locator(".sketchbook-caption button")).toContainText(
+        "Another little moment",
+      );
+      let reverseState = await fits();
+      assert.equal(reverseState.reversed, true);
+      assert.equal(reverseState.coverFlips, 1);
+      const coverSamples = await page.evaluate(() => window.__coverSamples);
+      assert(
+        coverSamples.some((p) => p > 0 && p < 1) && coverSamples.includes(1),
+      );
+      if (!mobile)
+        assert(
+          (reverseState.pageBounds.left + reverseState.pageBounds.right) / 2 >
+            reverseState.canvas.width / 2,
+        );
+      await expect(page.locator(".sketchbook-print-number")).toHaveText("03");
+      await capture("newest-portrait");
+      const swipe = async (dx, dy) => {
+        const rect = await stage.boundingBox(),
+          x = rect.x + rect.width * 0.5,
+          y = rect.y + rect.height * 0.5;
+        const cdp = await context.newCDPSession(page);
+        await cdp.send("Input.dispatchTouchEvent", {
+          type: "touchStart",
+          touchPoints: [{ x, y, id: 1 }],
+        });
+        await cdp.send("Input.dispatchTouchEvent", {
+          type: "touchMove",
+          touchPoints: [{ x: x + dx, y: y + dy, id: 1 }],
+        });
+        await cdp.send("Input.dispatchTouchEvent", {
+          type: "touchEnd",
+          touchPoints: [],
+        });
+      };
+      if (mobile) await swipe(100, 0);
+      else {
+        await stage.focus();
+        await page.keyboard.press("ArrowLeft");
+      }
+      await settled(2);
+      await expect(canvas).toHaveAttribute("data-orientation", "landscape");
+      await fits();
+      await capture("newest-landscape");
+      console.log("Reverse landscape captured",mobile);
+      if (mobile) await swipe(0, -100);
+      else
+        await page
+          .getByRole("button", { name: "Next sketchbook page" })
+          .click();
+      await settled(3);
+      console.log("Reverse oldest reached",mobile);
+      await expect(page.locator(".sketchbook-caption button")).toContainText(
+        "The beauty within",
+      );
+      await fits();
+      if (mobile) await swipe(-100, 0);
+      else {
+        await stage.focus();
+        await page.keyboard.press("ArrowRight");
+      }
+      await settled(2);
+      if (mobile) await swipe(0, 100);
+      else
+        await page
+          .getByRole("button", { name: "Previous sketchbook page" })
+          .click();
+      await settled(1);
+      await page.getByRole("button", { name: "Close sketchbook" }).click();
+      console.log("Closing reverse cover",mobile);
+      await settled("back-cover");
+      await capture("back-cover");
+      await page
+        .getByRole("button", { name: "Open the sketchbook", exact: true })
+        .click();
+      await settled(1);
+      assert.equal((await fits()).coverFlips, 1);
+      await order.selectOption("oldest");
+      await expect(canvas).toHaveAttribute("data-cover-side", "front", {
+        timeout: 20000,
+      });
+      await settled(1);
+      await expect(page.locator(".sketchbook-caption button")).toContainText(
+        "The beauty within",
+      );
+      assert.equal((await fits()).coverFlips, 2);
+      report.checks.push(
+        (mobile ? "Mobile" : "Desktop") +
+          ": newest-first back-cover turnover, reversed page turns, right-hand artwork, upright two-sided print, reverse portrait swipes, landscape up/down, reopen and return to front",
+      );
       await page.emulateMedia({ reducedMotion: "reduce" });
       const start = Date.now();
       await page.getByRole("button", { name: "Next sketchbook page" }).click();
@@ -404,12 +555,22 @@ async function main() {
       JSON.stringify(report, null, 2) + "\n",
     );
     console.log(JSON.stringify(report, null, 2));
-  } finally {
-    await browser?.close();
+  } catch(error){console.error("Sketchbook fixture failed:",error);throw error;} finally {
+    if (browserServer) {
+      await Promise.race([
+        browserServer.kill().catch(() => {}),
+        new Promise((resolve) => setTimeout(resolve, 3000)),
+      ]);
+      if (browserServer.process()?.exitCode === null)
+        browserServer.process().kill("SIGKILL");
+    }
+    server.closeAllConnections?.();
     await new Promise((resolve) => server.close(resolve));
   }
 }
-main().catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
-});
+main()
+  .then(() => process.exit(0))
+  .catch((error) => {
+    console.error(error);
+    process.exit(1);
+  });

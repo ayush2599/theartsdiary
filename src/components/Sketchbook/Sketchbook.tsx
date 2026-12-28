@@ -1,14 +1,23 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { myWork } from "../../interface/myWork";
 import { SketchbookScene } from "./SketchbookScene";
 import { PageTurnSound } from "./PageTurnSound";
 import { studioNotes } from "./notes";
+import { ReadingOrder, readingSequence } from "./bookMath";
 import "./Sketchbook.css";
 
 interface BookProps {
   works: myWork[];
   onSelect: (work: myWork) => void;
   onGrid: () => void;
+  requestedOrder?: ReadingOrder;
+  onOrderChange?: (order: ReadingOrder) => void;
 }
 const phaseText: Record<string, string> = {
   idle: "",
@@ -17,8 +26,18 @@ const phaseText: Record<string, string> = {
   rotating: "Rotating the sketchbook…",
   turning: "Turning the page…",
   closing: "Closing the sketchbook…",
+  "flipping-book": "Turning the sketchbook over…",
 };
-export function Sketchbook({ works, onSelect, onGrid }: BookProps) {
+export function Sketchbook({
+  works,
+  onSelect,
+  onGrid,
+  requestedOrder,
+  onOrderChange,
+}: BookProps) {
+  const [order, setOrder] = useState<ReadingOrder>("oldest");
+  const edition = useMemo(() => readingSequence(works, order), [works, order]);
+  const reverse = order === "newest";
   const sound = useRef<PageTurnSound | null>(null);
   const [soundOn, setSoundOn] = useState(true),
     [landscape, setLandscape] = useState(false);
@@ -45,12 +64,13 @@ export function Sketchbook({ works, onSelect, onGrid }: BookProps) {
     [unavailable, setUnavailable] = useState(false),
     [error, setError] = useState(""),
     [attempt, setAttempt] = useState(0);
-  const selected = index >= 0 ? works[index] : null;
+  const selected = index >= 0 ? edition[index] : null;
   useEffect(() => {
     alive.current = true;
     setReady(false);
     setUnavailable(false);
     setIndex(-1);
+    setOrder("oldest");
     setLandscape(false);
     setError("");
     setPhase("idle");
@@ -95,19 +115,24 @@ export function Sketchbook({ works, onSelect, onGrid }: BookProps) {
       retryTarget.current = target;
       setError("");
       try {
-        await controller.turn(works[target], target, works.length, (value) => {
-          if (isCurrent()) {
-            setPhase(value);
-            if (["opening", "turning", "closing"].includes(value))
-              sound.current?.play();
-          }
-        });
+        await controller.turn(
+          edition[target],
+          target,
+          works.length,
+          (value) => {
+            if (isCurrent()) {
+              setPhase(value);
+              if (["opening", "turning", "closing"].includes(value))
+                sound.current?.play();
+            }
+          },
+        );
         if (isCurrent()) {
           setIndex(target);
           setLandscape(controller.orientation === "landscape");
           stageRef.current?.focus({ preventScroll: true });
-          engine.current?.preload(works[target + 1]);
-          engine.current?.preload(works[target - 1]);
+          engine.current?.preload(edition[target + 1]);
+          engine.current?.preload(edition[target - 1]);
         }
       } catch {
         if (isCurrent())
@@ -121,8 +146,65 @@ export function Sketchbook({ works, onSelect, onGrid }: BookProps) {
         }
       }
     },
-    [index, works],
+    [index, works.length, edition],
   );
+  const changeOrder = useCallback(
+    async (next: ReadingOrder, notify = true, gesture = true) => {
+      if (!engine.current || !ready || locked.current || next === order) return;
+      const controller = engine.current,
+        isCurrent = () => alive.current && engine.current === controller;
+      const sequence = readingSequence(works, next);
+      locked.current = true;
+      retryTarget.current = 0;
+      setError("");
+      setIndex(-1);
+      setLandscape(false);
+      setOrder(next);
+      setPhase("flipping-book");
+      if (gesture) void sound.current?.unlock();
+      if (notify) onOrderChange?.(next);
+      controller.preload(sequence[0]);
+      const updatePhase = (value: string) => {
+        if (isCurrent()) {
+          setPhase(value);
+          if (["opening", "turning", "closing"].includes(value))
+            sound.current?.play();
+        }
+      };
+      try {
+        await controller.setReadingOrder(next === "newest", updatePhase);
+        if (!isCurrent()) return;
+        await controller.turn(sequence[0], 0, sequence.length, updatePhase);
+        if (isCurrent()) {
+          setIndex(0);
+          setLandscape(controller.orientation === "landscape");
+          controller.preload(sequence[1]);
+          stageRef.current?.focus({ preventScroll: true });
+        }
+      } catch {
+        if (isCurrent())
+          setError(
+            "This page could not load. Please retry, or continue browsing in the grid.",
+          );
+      } finally {
+        if (isCurrent()) {
+          locked.current = false;
+          setPhase("idle");
+        }
+      }
+    },
+    [ready, order, works, onOrderChange],
+  );
+  useEffect(() => {
+    if (
+      requestedOrder &&
+      requestedOrder !== order &&
+      ready &&
+      phase === "idle" &&
+      !locked.current
+    )
+      void changeOrder(requestedOrder, false, false);
+  }, [requestedOrder, order, ready, phase, changeOrder]);
   async function close() {
     if (!engine.current || locked.current) return;
     const controller = engine.current;
@@ -156,9 +238,15 @@ export function Sketchbook({ works, onSelect, onGrid }: BookProps) {
       ].includes(event.key)
     ) {
       event.preventDefault();
-      if (event.key === "ArrowRight" || event.key === "ArrowUp")
+      if (
+        event.key === (reverse ? "ArrowLeft" : "ArrowRight") ||
+        event.key === "ArrowUp"
+      )
         void turn(index + 1);
-      else if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
+      else if (
+        event.key === (reverse ? "ArrowRight" : "ArrowLeft") ||
+        event.key === "ArrowDown"
+      ) {
         if (index === 0) void close();
         else void turn(index - 1);
       } else if (event.key === "Home") void close();
@@ -166,15 +254,36 @@ export function Sketchbook({ works, onSelect, onGrid }: BookProps) {
     }
   }
   return (
-    <section className="sketchbook" aria-label="Interactive artwork sketchbook">
+    <section
+      className="sketchbook"
+      data-reading-order={order}
+      aria-label="Interactive artwork sketchbook"
+    >
       <div className="sketchbook-heading">
         <div>
           <p className="gallery-eyebrow">The collected years</p>
           <h2>A little closer to the paper.</h2>
         </div>
-        <p>
-          Oldest to newest <span aria-hidden="true">↗</span>
-        </p>
+        <div className="gallery-filters sketchbook-order-filters">
+          <label
+            className="sketchbook-order"
+            htmlFor="sketchbook-reading-order"
+          >
+            <span className="gallery-filter-label">Read from</span>
+            <select
+              id="sketchbook-reading-order"
+              aria-label="Sketchbook order"
+              value={order}
+              disabled={!ready || phase !== "idle" || unavailable}
+              onChange={(event) =>
+                void changeOrder(event.target.value as ReadingOrder)
+              }
+            >
+              <option value="oldest">Oldest first</option>
+              <option value="newest">Newest first</option>
+            </select>
+          </label>
+        </div>
       </div>
       {unavailable ? (
         <div className="sketchbook-unavailable" role="status">
@@ -219,7 +328,8 @@ export function Sketchbook({ works, onSelect, onGrid }: BookProps) {
                 Math.abs(travel) > Math.abs(cross) * 1.4
               ) {
                 swiped.current = true;
-                if (travel < 0) void turn(index + 1);
+                if (landscape ? travel < 0 : reverse ? travel > 0 : travel < 0)
+                  void turn(index + 1);
                 else if (index === 0) void close();
                 else void turn(index - 1);
               }
@@ -245,7 +355,11 @@ export function Sketchbook({ works, onSelect, onGrid }: BookProps) {
                 aria-label="Open the sketchbook"
               >
                 <span>
-                  {busy ? "Opening…" : "Open the sketchbook"}{" "}
+                  {busy
+                    ? "Opening…"
+                    : reverse
+                      ? "Open from the back"
+                      : "Open the sketchbook"}{" "}
                   <span aria-hidden="true">↗</span>
                 </span>
               </button>
@@ -257,7 +371,11 @@ export function Sketchbook({ works, onSelect, onGrid }: BookProps) {
             )}
           </div>
           <div className="sketchbook-status" role="status" aria-live="polite">
-            {phaseText[phase]}
+            {phase === "flipping-book"
+              ? reverse
+                ? "Turning to the back cover…"
+                : "Turning to the front cover…"
+              : phaseText[phase]}
           </div>
           {error && (
             <div className="sketchbook-error" role="alert">
@@ -292,8 +410,16 @@ export function Sketchbook({ works, onSelect, onGrid }: BookProps) {
                 </>
               ) : (
                 <>
-                  <p>THE ARTS DIARY · VOLUME 01</p>
-                  <h3>Every drawing has a beginning.</h3>
+                  <p>
+                    {reverse
+                      ? "THE ARTS DIARY · BACK COVER"
+                      : "THE ARTS DIARY · VOLUME 01"}
+                  </p>
+                  <h3>
+                    {reverse
+                      ? "Begin with the latest pages."
+                      : "Every drawing has a beginning."}
+                  </h3>
                 </>
               )}
             </div>
@@ -305,10 +431,14 @@ export function Sketchbook({ works, onSelect, onGrid }: BookProps) {
                   index === 0 ? void close() : void turn(index - 1)
                 }
               >
-                {landscape ? "↓" : "←"}
+                {landscape ? "↓" : reverse ? "→" : "←"}
               </button>
               <span aria-hidden="true">
-                {index < 0 ? "Cover" : `${index + 1} / ${works.length}`}
+                {index < 0
+                  ? reverse
+                    ? "Back cover"
+                    : "Cover"
+                  : `${index + 1} / ${works.length}`}
               </span>
               <button
                 aria-label={
@@ -317,7 +447,7 @@ export function Sketchbook({ works, onSelect, onGrid }: BookProps) {
                 disabled={!ready || busy || index >= works.length - 1}
                 onClick={() => void turn(index + 1)}
               >
-                {landscape ? "↑" : "→"}
+                {landscape ? "↑" : reverse ? "←" : "→"}
               </button>
             </div>
           </div>
@@ -349,7 +479,9 @@ export function Sketchbook({ works, onSelect, onGrid }: BookProps) {
                 ? "Open the cover to begin the collection."
                 : landscape
                   ? "Swipe up for next · down to go back."
-                  : "Swipe left for next · right to go back."}
+                  : reverse
+                    ? "Swipe right for next · left to go back."
+                    : "Swipe left for next · right to go back."}
             </p>
             {index >= 0 && (
               <button disabled={busy} onClick={() => void close()}>

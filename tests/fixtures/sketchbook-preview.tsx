@@ -91,5 +91,16 @@ createRoot(document.getElementById("root")!).render(<Preview />);
   return Array.from(buffer.getChannelData(0));
 };
 
-const actualBend=(SketchbookScene.prototype as any).bend;
-(SketchbookScene.prototype as any).bend=function(progress:number){const host=window as any;(host.__turnSamples ||= []).push(progress);return actualBend.call(this,progress);};
+const actualBend = (SketchbookScene.prototype as any).bend;
+(SketchbookScene.prototype as any).bend = function (progress: number) {
+  const host = window as any;
+  (host.__turnSamples ||= []).push(progress);
+  return actualBend.call(this, progress);
+};
+
+const actualPose = (SketchbookScene.prototype as any).poseCoverFlip;
+(SketchbookScene.prototype as any).poseCoverFlip = function (progress: number) {
+  const host = window as any;
+  (host.__coverSamples ||= []).push(progress);
+  return actualPose.call(this, progress);
+};

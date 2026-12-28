@@ -1,5 +1,9 @@
 {
   "passed": true,
+  "reverseWorksLoaded": 28,
+  "newestFirst": true,
+  "backCoverEntry": true,
+  "reverseOrderPreservedThroughFilters": true,
   "worksLoaded": 28,
   "order": "Oldest first",
   "coverImagesOnly": true,
